@@ -187,3 +187,30 @@ export interface AppNotification {
     priceDropPKR?: number;
   };
 }
+
+export type PaymentMethodId =
+  | 'google_pay'
+  | 'saved_card'
+  | 'new_card'
+  | 'jazzcash'
+  | 'easypaisa'
+  | 'bank_transfer';
+
+export interface PassengerETicket {
+  passengerId: string;
+  passengerName: string;
+  ticketNumber: string; // e.g. ETK-217-9482710492
+}
+
+export interface BookedTrip {
+  id: string; // e.g. TRIP-SKY7Q2
+  pnr: string; // SKY7Q2
+  flight: Flight;
+  passengers: PassengerData[];
+  eTickets: PassengerETicket[];
+  totalPricePKR: number;
+  paymentMethod: PaymentMethodId;
+  status: 'confirmed';
+  createdAt: string;
+}
+

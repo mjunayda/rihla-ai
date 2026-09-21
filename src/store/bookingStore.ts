@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Flight, PassengerData, PassengerFieldKey, SavedTraveller } from '@/types';
+import { Flight, PassengerData, PassengerFieldKey, SavedTraveller, PaymentMethodId, BookedTrip, PassengerETicket } from '@/types';
+import { mockFlights } from '@/mocks/flights';
 
 /**
  * EXACT state machine per SPEC §7:
@@ -35,31 +36,45 @@ export const createInitialPassengers = (): PassengerData[] => [
     id: 'pax-1',
     paxIndex: 0,
     type: 'adult',
-    givenNames: '',
-    surname: '',
-    dateOfBirth: '',
+    givenNames: 'MUHAMMAD JUNAID',
+    surname: 'ASGHAR',
+    dateOfBirth: '14/08/1992',
     nationality: 'PAKISTAN (PAK)',
     documentType: 'Passport',
-    documentNumber: '',
-    expiryDate: '',
+    documentNumber: 'AB1234567',
+    expiryDate: '12/10/2026',
     contactPhone: '+92 300 8472910',
     contactEmail: 'junaid.asghar@rihla.ai',
-    lowConfidenceFields: {},
+    lowConfidenceFields: { expiryDate: true },
   },
   {
     id: 'pax-2',
     paxIndex: 1,
     type: 'adult',
-    givenNames: '',
-    surname: '',
-    dateOfBirth: '',
+    givenNames: 'ZARA',
+    surname: 'KHAN',
+    dateOfBirth: '22/03/1995',
     nationality: 'PAKISTAN (PAK)',
     documentType: 'Passport',
-    documentNumber: '',
-    expiryDate: '',
+    documentNumber: 'CD9876543',
+    expiryDate: '18/06/2030',
     lowConfidenceFields: {},
   },
 ];
+
+export const generateETickets = (_pnr: string, passengers: PassengerData[]): PassengerETicket[] => {
+  return passengers.map((pax, idx) => {
+    const given = pax.givenNames || (idx === 0 ? 'MUHAMMAD JUNAID' : 'ZARA');
+    const sur = pax.surname || (idx === 0 ? 'ASGHAR' : 'KHAN');
+    const fullName = `${given} ${sur}`.trim().toUpperCase();
+    return {
+      passengerId: pax.id,
+      passengerName: fullName,
+      ticketNumber: `ETK-217-948271049${idx + 2}`,
+    };
+  });
+};
+
 
 export interface BookingIntentData {
   state: BookingState;
@@ -88,6 +103,19 @@ export interface BookingIntentData {
   passengersData: PassengerData[];
   activePassengerIndex: number;
   focusedFieldKey: PassengerFieldKey | null;
+
+  // Funnel & Outcomes (SPEC §6 Flow E steps 9-13)
+  selectedPaymentMethod: PaymentMethodId;
+  isPaymentSheetOpen: boolean;
+  isPriceChangedOpen: boolean;
+  originalPricePKR: number;
+  updatedPricePKR: number;
+  priceDeltaPKR: number;
+  demoForcePriceChanged: boolean;
+  demoForceFailedIssuance: boolean;
+  bookedTrip: BookedTrip | null;
+  bookedTrips: BookedTrip[];
+  eTickets: PassengerETicket[];
 }
 
 export interface BookingStore extends BookingIntentData {
@@ -122,6 +150,22 @@ export interface BookingStore extends BookingIntentData {
   openReviewScreen: () => void;
   editPassengerFieldFromReview: (paxIndex: number, field: PassengerFieldKey) => void;
   confirmReviewAndReprice: () => void;
+
+  // New funnel actions
+  setSelectedPaymentMethod: (method: PaymentMethodId) => void;
+  setIsPaymentSheetOpen: (open: boolean) => void;
+  setIsPriceChangedOpen: (open: boolean) => void;
+  setDemoForcePriceChanged: (force: boolean) => void;
+  setDemoForceFailedIssuance: (force: boolean) => void;
+  finishRepricing: () => void;
+  acceptPriceChange: () => void;
+  rejectPriceChange: () => void;
+  startPayment: () => void;
+  startIssuing: () => void;
+  completeIssuingSuccess: () => void;
+  completeIssuingFailure: () => void;
+  retryFromFailure: () => void;
+  jumpToState: (targetState: BookingState, overrides?: Partial<BookingIntentData>) => void;
   resetBooking: () => void;
 }
 
@@ -162,7 +206,21 @@ const initialBookingData: BookingIntentData = {
   passengersData: createInitialPassengers(),
   activePassengerIndex: 0,
   focusedFieldKey: null,
+
+  // Funnel & Outcomes Defaults
+  selectedPaymentMethod: 'google_pay',
+  isPaymentSheetOpen: false,
+  isPriceChangedOpen: false,
+  originalPricePKR: 164500,
+  updatedPricePKR: 171000,
+  priceDeltaPKR: 6500,
+  demoForcePriceChanged: false,
+  demoForceFailedIssuance: false,
+  bookedTrip: null,
+  bookedTrips: [],
+  eTickets: [],
 };
+
 
 export const useBookingStore = create<BookingStore>()(
   persist(
@@ -406,9 +464,155 @@ export const useBookingStore = create<BookingStore>()(
       confirmReviewAndReprice: () => {
         set({
           isReviewScreenOpen: false,
+          isPriceChangedOpen: false,
+          isPaymentSheetOpen: false,
           state: 'repricing',
         });
       },
+
+      setSelectedPaymentMethod: (method: PaymentMethodId) =>
+        set({ selectedPaymentMethod: method }),
+
+      setIsPaymentSheetOpen: (open: boolean) =>
+        set({ isPaymentSheetOpen: open }),
+
+      setIsPriceChangedOpen: (open: boolean) =>
+        set({ isPriceChangedOpen: open }),
+
+      setDemoForcePriceChanged: (force: boolean) =>
+        set({ demoForcePriceChanged: force }),
+
+      setDemoForceFailedIssuance: (force: boolean) =>
+        set({ demoForceFailedIssuance: force }),
+
+      finishRepricing: () => {
+        set((prev) => {
+          if (prev.demoForcePriceChanged) {
+            return {
+              isPriceChangedOpen: true,
+              // Keep state repricing or transition cleanly
+            };
+          }
+          return {
+            state: 'payment',
+            isPaymentSheetOpen: true,
+            isPriceChangedOpen: false,
+          };
+        });
+      },
+
+      acceptPriceChange: () => {
+        set((prev) => {
+          const updatedFlight = prev.selectedFlight
+            ? { ...prev.selectedFlight, totalPricePKR: prev.updatedPricePKR }
+            : null;
+          return {
+            selectedFlight: updatedFlight,
+            isPriceChangedOpen: false,
+            state: 'payment',
+            isPaymentSheetOpen: true,
+          };
+        });
+      },
+
+      rejectPriceChange: () => {
+        set({
+          isPriceChangedOpen: false,
+          isPaymentSheetOpen: false,
+          state: 'options_presented',
+          selectedFlightId: null,
+          selectedFlight: null,
+        });
+      },
+
+      startPayment: () => {
+        set({
+          state: 'payment',
+          isPaymentSheetOpen: true,
+          isPriceChangedOpen: false,
+        });
+      },
+
+      startIssuing: () => {
+        set({
+          state: 'issuing',
+          isPaymentSheetOpen: false,
+        });
+      },
+
+      completeIssuingSuccess: () => {
+        set((prev) => {
+          const fallback = mockFlights[1] || mockFlights[0];
+          const flight: Flight = prev.selectedFlight || (fallback as Flight);
+          const eTickets = generateETickets(prev.pnr, prev.passengersData);
+          const newTrip: BookedTrip = {
+            id: `TRIP-${prev.pnr}`,
+            pnr: prev.pnr,
+            flight,
+            passengers: prev.passengersData,
+            eTickets,
+            totalPricePKR: flight.totalPricePKR,
+            paymentMethod: prev.selectedPaymentMethod,
+            status: 'confirmed',
+            createdAt: new Date().toISOString(),
+          };
+
+          return {
+            state: 'confirmed',
+            eTickets,
+            bookedTrip: newTrip,
+            bookedTrips: [newTrip, ...prev.bookedTrips.filter((t) => t.id !== newTrip.id)],
+            isPaymentSheetOpen: false,
+          };
+        });
+      },
+
+      completeIssuingFailure: () => {
+        set({
+          state: 'failed',
+          isPaymentSheetOpen: false,
+        });
+      },
+
+      retryFromFailure: () => {
+        set({
+          state: 'payment',
+          isPaymentSheetOpen: true,
+        });
+      },
+
+      jumpToState: (targetState: BookingState, overrides?: Partial<BookingIntentData>) => {
+        set((prev) => {
+          const fallback = mockFlights[1] || mockFlights[0];
+          const defaultFlight: Flight = prev.selectedFlight || (fallback as Flight);
+          const defaultETickets = generateETickets(prev.pnr, prev.passengersData);
+          const dummyTrip: BookedTrip = {
+            id: `TRIP-${prev.pnr}`,
+            pnr: prev.pnr,
+            flight: defaultFlight,
+            passengers: prev.passengersData,
+            eTickets: defaultETickets,
+            totalPricePKR: defaultFlight.totalPricePKR,
+            paymentMethod: prev.selectedPaymentMethod,
+            status: 'confirmed',
+            createdAt: new Date().toISOString(),
+          };
+
+          return {
+            state: targetState,
+            selectedFlight: defaultFlight,
+            selectedFlightId: defaultFlight.id,
+            isPaymentSheetOpen: targetState === 'payment',
+            isPriceChangedOpen: false,
+            isPassengerSheetOpen: targetState === 'collecting_passengers',
+            isReviewScreenOpen: targetState === 'awaiting_review',
+            bookedTrip: targetState === 'confirmed' ? (prev.bookedTrip || dummyTrip) : prev.bookedTrip,
+            eTickets: targetState === 'confirmed' ? (prev.eTickets.length ? prev.eTickets : defaultETickets) : prev.eTickets,
+            ...overrides,
+          };
+        });
+      },
+
 
       resetBooking: () =>
         set({
@@ -438,7 +642,19 @@ export const useBookingStore = create<BookingStore>()(
         isPassengerSheetOpen: state.isPassengerSheetOpen,
         isReviewScreenOpen: state.isReviewScreenOpen,
         focusedFieldKey: state.focusedFieldKey,
+        selectedPaymentMethod: state.selectedPaymentMethod,
+        isPaymentSheetOpen: state.isPaymentSheetOpen,
+        isPriceChangedOpen: state.isPriceChangedOpen,
+        originalPricePKR: state.originalPricePKR,
+        updatedPricePKR: state.updatedPricePKR,
+        priceDeltaPKR: state.priceDeltaPKR,
+        demoForcePriceChanged: state.demoForcePriceChanged,
+        demoForceFailedIssuance: state.demoForceFailedIssuance,
+        bookedTrip: state.bookedTrip,
+        bookedTrips: state.bookedTrips,
+        eTickets: state.eTickets,
       }),
     }
   )
 );
+

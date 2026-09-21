@@ -3,6 +3,7 @@ import { useThemeStore } from '@/store/useThemeStore';
 import { copy } from '@/copy';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '@/store/useSessionStore';
+import { useBookingStore } from '@/store/bookingStore';
 import {
   Sun,
   Moon,
@@ -23,6 +24,8 @@ import {
   UserCheck,
   Layers,
   Settings,
+  RotateCcw,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   Button,
@@ -77,6 +80,16 @@ export const DevScreen: React.FC = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
   const { onboarded, setOnboarded, resetSession } = useSessionStore();
+  const {
+    state: bookingState,
+    demoForcePriceChanged,
+    demoForceFailedIssuance,
+    setDemoForcePriceChanged,
+    setDemoForceFailedIssuance,
+    jumpToState,
+    resetBooking,
+    bookedTrip,
+  } = useBookingStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
 
   // Interactive states for domain components preview
@@ -324,8 +337,199 @@ export const DevScreen: React.FC = () => {
         </div>
       </section>
 
+      {/* DEMO CONTROLS PANEL (SPEC §6 Flow E steps 9–13 / Requirement 7) */}
+      <section className="bg-sf border-2 border-ia/30 rounded-[18px] p-4 flex flex-col gap-3.5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-ln pb-2.5">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-ia" />
+            <h2 className="text-sm font-bold text-tx">
+              {copy.screens.dev.demoControls.title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {bookedTrip && (
+              <span className="text-[10px] font-mono font-bold text-ok bg-ok-bg px-2 py-0.5 rounded-full">
+                TRIP: {bookedTrip.pnr}
+              </span>
+            )}
+            <Pill variant="brand" className="text-[10px] font-bold uppercase font-mono">
+              {bookingState}
+            </Pill>
+          </div>
+        </div>
+
+        <p className="text-xs text-t2 leading-relaxed">
+          {copy.screens.dev.demoControls.subtitle}
+        </p>
+
+        {/* Forced Paths Toggles */}
+        <div className="flex flex-col gap-2">
+          {/* 1. Force Price-Changed */}
+          <button
+            id="force-price-changed-btn"
+            type="button"
+            onClick={() => setDemoForcePriceChanged(!demoForcePriceChanged)}
+            className={`w-full p-3 rounded-[14px] border flex items-center justify-between text-start transition-all cursor-pointer ${
+              demoForcePriceChanged
+                ? 'bg-wn/10 border-wn text-tx'
+                : 'bg-sb border-ln text-t2 hover:border-ls'
+            }`}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12.5px] font-bold text-tx">
+                {copy.screens.dev.demoControls.forcePriceChanged}
+              </span>
+              <span className="text-[11px] text-t3">
+                {copy.screens.dev.demoControls.forcePriceChangedDesc}
+              </span>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-extrabold ${
+                demoForcePriceChanged
+                  ? 'bg-wn text-white shadow-sm'
+                  : 'bg-ln text-t3'
+              }`}
+            >
+              {demoForcePriceChanged ? 'FORCED ON' : 'OFF'}
+            </span>
+          </button>
+
+          {/* 2. Force Failed-Issuance */}
+          <button
+            id="force-failed-issuance-btn"
+            type="button"
+            onClick={() => setDemoForceFailedIssuance(!demoForceFailedIssuance)}
+            className={`w-full p-3 rounded-[14px] border flex items-center justify-between text-start transition-all cursor-pointer ${
+              demoForceFailedIssuance
+                ? 'bg-er/10 border-er text-tx'
+                : 'bg-sb border-ln text-t2 hover:border-ls'
+            }`}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12.5px] font-bold text-tx">
+                {copy.screens.dev.demoControls.forceFailedIssuance}
+              </span>
+              <span className="text-[11px] text-t3">
+                {copy.screens.dev.demoControls.forceFailedIssuanceDesc}
+              </span>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-extrabold ${
+                demoForceFailedIssuance
+                  ? 'bg-er text-white shadow-sm'
+                  : 'bg-ln text-t3'
+              }`}
+            >
+              {demoForceFailedIssuance ? 'FORCED ON' : 'OFF'}
+            </span>
+          </button>
+        </div>
+
+        {/* Quick Jump Buttons */}
+        <div className="flex flex-col gap-1.5 pt-1 border-t border-ln">
+          <span className="text-[11px] font-bold text-t3 uppercase tracking-wider">
+            {copy.screens.dev.demoControls.jumpTitle}
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              id="jump-repricing-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                jumpToState('repricing');
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-tx"
+            >
+              {copy.screens.dev.demoControls.jumpRepricing}
+            </Button>
+
+            <Button
+              id="jump-price-changed-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setDemoForcePriceChanged(true);
+                jumpToState('repricing', { isPriceChangedOpen: true });
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-tx"
+            >
+              {copy.screens.dev.demoControls.jumpPriceChanged}
+            </Button>
+
+            <Button
+              id="jump-payment-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                jumpToState('payment', { isPaymentSheetOpen: true });
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-tx"
+            >
+              {copy.screens.dev.demoControls.jumpPayment}
+            </Button>
+
+            <Button
+              id="jump-issuing-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                jumpToState('issuing');
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-tx"
+            >
+              {copy.screens.dev.demoControls.jumpIssuing}
+            </Button>
+
+            <Button
+              id="jump-success-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                jumpToState('confirmed');
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-ok border-ok/40 hover:border-ok"
+            >
+              {copy.screens.dev.demoControls.jumpSuccess}
+            </Button>
+
+            <Button
+              id="jump-failure-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                jumpToState('failed');
+                navigate('/rihla');
+              }}
+              className="text-[11px] text-er border-er/40 hover:border-er"
+            >
+              {copy.screens.dev.demoControls.jumpFailure}
+            </Button>
+          </div>
+        </div>
+
+        {/* Reset Booking State */}
+        <div className="pt-1">
+          <Button
+            id="reset-booking-store-btn"
+            variant="neutral"
+            size="sm"
+            onClick={resetBooking}
+            className="w-full flex items-center justify-center gap-2 text-t2"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{copy.screens.dev.demoControls.resetBooking}</span>
+          </Button>
+        </div>
+      </section>
+
       {/* UI PRIMITIVES BATCH 1 (SPEC §5) */}
       <section className="flex flex-col gap-4">
+
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-tx">{copy.primitives.sectionTitle}</h2>

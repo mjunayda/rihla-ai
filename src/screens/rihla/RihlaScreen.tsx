@@ -7,10 +7,8 @@ import {
   Mic,
   PlaneTakeoff,
   ChevronRight,
-  RefreshCw,
 } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
-import { Button } from '@/components/ui/Button';
 import { ChatBubble } from '@/components/ui/ChatBubble';
 import { ChatBar } from '@/components/ui/ChatBar';
 import { ThinkingDots } from '@/components/ui/ThinkingDots';
@@ -26,6 +24,12 @@ import { FareDetailView } from './FareDetailView';
 import { PassengerSheet } from './PassengerSheet';
 import { DocumentScanScreen } from './DocumentScanScreen';
 import { ConfirmationReviewScreen } from './ConfirmationReviewScreen';
+import { RepricingInterstitial } from './RepricingInterstitial';
+import { PriceChangedInterstitial } from './PriceChangedInterstitial';
+import { PaymentSheet } from './PaymentSheet';
+import { IssuingScreen } from './IssuingScreen';
+import { BookingSuccessScreen } from './BookingSuccessScreen';
+import { BookingFailureScreen } from './BookingFailureScreen';
 import {
   FlightFilters,
   defaultFlightFilters,
@@ -52,6 +56,9 @@ export const RihlaScreen: React.FC = () => {
     setIsScanScreenOpen,
     isReviewScreenOpen,
     setIsReviewScreenOpen,
+    isPaymentSheetOpen,
+    setIsPaymentSheetOpen,
+    isPriceChangedOpen,
     activePassengerIndex,
     isAllFlightsOpen,
     setIsAllFlightsOpen,
@@ -390,49 +397,41 @@ export const RihlaScreen: React.FC = () => {
         onClose={() => setIsReviewScreenOpen(false)}
       />
 
-      {/* Repricing Modal / Interstitial */}
+      {/* Repricing Interstitial (2s timer per Requirement 1) */}
       {state === 'repricing' && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-dim-backdrop backdrop-blur-sm flex items-center justify-center p-5 select-none animate-modal-pop"
-        >
-          <div className="w-full max-w-[340px] rounded-[20px] bg-sf border border-ln p-5 flex flex-col items-center text-center gap-3.5 shadow-2xl">
-            <div className="w-12 h-12 rounded-full bg-aiq/15 border border-aiq/30 flex items-center justify-center text-aiq">
-              <RefreshCw className="w-6 h-6 animate-spin text-aiq" />
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <span className="text-[16px] font-extrabold text-tx">
-                Re-checking Price with Airline…
-              </span>
-              <span className="text-[12px] text-t3 leading-relaxed">
-                Confirming live seat inventory across airline GDS for 2 passengers.
-              </span>
-            </div>
-
-            {selectedFlight && (
-              <div className="w-full p-2.5 rounded-[12px] bg-sb border border-ln flex items-center justify-between">
-                <span className="text-[12px] text-t2 font-semibold">Locked Fare:</span>
-                <span className="font-mono text-[14px] font-bold text-ok tabular-nums">
-                  PKR {selectedFlight.totalPricePKR.toLocaleString()}
-                </span>
-              </div>
-            )}
-
-            <div className="w-full pt-1">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setIsReviewScreenOpen(true)}
-                className="w-full"
-              >
-                Back to Review
-              </Button>
-            </div>
-          </div>
-        </div>
+        <RepricingInterstitial
+          onBack={() => setIsReviewScreenOpen(true)}
+        />
       )}
+
+      {/* Price-Changed Interstitial (Requirement 6) */}
+      {isPriceChangedOpen && (
+        <PriceChangedInterstitial isOpen={isPriceChangedOpen} />
+      )}
+
+      {/* Payment Sheet (Requirement 2) */}
+      {(isPaymentSheetOpen || state === 'payment') && (
+        <PaymentSheet
+          isOpen={isPaymentSheetOpen || state === 'payment'}
+          onClose={() => setIsPaymentSheetOpen(false)}
+        />
+      )}
+
+      {/* Issuing Screen (Requirement 3: 3s progress bar + refresh resilient) */}
+      {state === 'issuing' && (
+        <IssuingScreen />
+      )}
+
+      {/* Booking Success Screen (Requirement 4: PNR SKY7Q2, e-tickets, wallet/share toasts, view trip) */}
+      {state === 'confirmed' && (
+        <BookingSuccessScreen />
+      )}
+
+      {/* Booking Failure Screen (Requirement 5: Calm, specific held refund guarantee, try again / contact support) */}
+      {state === 'failed' && (
+        <BookingFailureScreen />
+      )}
+
     </div>
   );
 };
