@@ -15,7 +15,14 @@ import {
 import { HomeScreen, PostDetailView } from '@/screens/home';
 import { DiscoverScreen, PinDetailScreen } from '@/screens/discover';
 import { RihlaScreen } from '@/screens/rihla';
-import { TripsScreen } from '@/screens/trips';
+import {
+  TripsScreen,
+  TripDetailScreen,
+  CreateTripScreen,
+  HostRequestsScreen,
+  TripChatScreen,
+  SafetyPanelScreen,
+} from '@/screens/trips';
 import {
   ProfileScreen,
   OtherProfileScreen,
@@ -69,6 +76,13 @@ export const App: React.FC = () => {
         <Route path="/profile/user/:userId" element={<OtherProfileScreen />} />
         <Route path="/profile/user" element={<OtherProfileScreen />} />
         <Route path="/profile/other" element={<OtherProfileScreen />} />
+
+        {/* Connected Travel Full-screen push routes */}
+        <Route path="/trips/create" element={<CreateTripScreen />} />
+        <Route path="/trips/requests" element={<HostRequestsScreen />} />
+        <Route path="/trips/:tripId" element={<TripDetailScreen />} />
+        <Route path="/trips/:tripId/chat" element={<TripChatScreen />} />
+        <Route path="/trips/:tripId/safety" element={<SafetyPanelScreen />} />
 
         {/* App Route Group — Wrapped in AppShell with bottom TabBar */}
         <Route element={<AppShell />}>

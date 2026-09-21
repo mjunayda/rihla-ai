@@ -26,6 +26,7 @@ import { useSessionStore } from '@/store/useSessionStore';
 import { useBookingStore } from '@/store/bookingStore';
 import { useDiscoverStore } from '@/store/useDiscoverStore';
 import { useTravellerStore } from '@/store/useTravellerStore';
+import { useTripsStore } from '@/store/useTripsStore';
 import { mockPins } from '@/mocks/pins';
 import { copy } from '@/copy';
 
@@ -46,8 +47,25 @@ export const ProfileScreen: React.FC = () => {
   // Saved pins / boards
   const savedPinsList = mockPins.filter((p) => !!savedPinIds[p.id]);
 
+  const { trips: allTrips, userCreatedTripIds } = useTripsStore();
+  const createdJourneys = allTrips
+    .filter((t) => userCreatedTripIds.includes(t.id))
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      destination: t.destination,
+      dates: t.dates,
+      type: `Connected Host · ${t.totalSeats} pax`,
+      origin: { code: t.origin.slice(0, 3).toUpperCase(), name: t.origin, time: '08:00' },
+      destinationStop: { code: t.destination.slice(0, 3).toUpperCase(), name: t.destination, time: '18:00' },
+      stops: t.routeStops.slice(1, -1).map((s) => ({ name: s })),
+      pricePKR: t.perPersonCostPKR,
+      gradient: 'from-violet-900 via-purple-900 to-indigo-950',
+      badge: 'Hosted Trip',
+    }));
+
   // Mock past journeys for grid / timeline display
-  const profileJourneys = [
+  const baseProfileJourneys = [
     {
       id: 'journey-1',
       title: 'Autumn Foliage: Hunza & Passu Cones',
@@ -87,6 +105,8 @@ export const ProfileScreen: React.FC = () => {
       badge: 'Completed',
     },
   ];
+
+  const profileJourneys = [...createdJourneys, ...baseProfileJourneys];
 
   return (
     <div className="flex-1 flex flex-col bg-bg">

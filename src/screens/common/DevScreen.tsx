@@ -79,7 +79,7 @@ type MockTab = 'flights' | 'posts' | 'trips' | 'travellers' | 'notifications';
 export const DevScreen: React.FC = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
-  const { onboarded, setOnboarded, resetSession } = useSessionStore();
+  const { onboarded, setOnboarded, resetSession, verified, setVerified } = useSessionStore();
   const {
     state: bookingState,
     demoForcePriceChanged,
@@ -294,6 +294,36 @@ export const DevScreen: React.FC = () => {
             className="w-full"
           >
             {copy.screens.dev.resetSession}
+          </Button>
+        </div>
+
+        {/* KYC Verified Flag Toggle (SPEC §6 Flow G / Requirement 8) */}
+        <div className="border-t border-ln pt-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-ia" />
+              <span className="text-xs font-bold text-t2">KYC Verified Flag</span>
+            </div>
+            <span
+              id="dev-verified-status-badge"
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                verified ? 'bg-ok-bg text-ok' : 'bg-er-bg text-er'
+              }`}
+            >
+              {verified ? 'VERIFIED (true)' : 'UNVERIFIED (false)'}
+            </span>
+          </div>
+          <p className="text-[11.5px] text-t3">
+            Gates &ldquo;Request to join&rdquo; vs KYC teaser in Connected Travel trip detail.
+          </p>
+          <Button
+            id="toggle-verified-flag-btn"
+            variant={verified ? 'neutral' : 'primary'}
+            size="sm"
+            onClick={() => setVerified(!verified)}
+            className="w-full"
+          >
+            {verified ? 'Switch to Unverified (Test KYC Teaser)' : 'Switch to Verified (Test Request to Join)'}
           </Button>
         </div>
 
