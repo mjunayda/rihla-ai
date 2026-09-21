@@ -1,5 +1,5 @@
 import React from 'react';
-import { Paperclip, ArrowUp } from 'lucide-react';
+import { Paperclip, ArrowUp, Mic } from 'lucide-react';
 
 export interface ChatBarProps {
   value?: string;
@@ -84,8 +84,10 @@ export const ChatBar: React.FC<ChatBarProps> = ({
             <span className="w-0.5 h-2 bg-white rounded-full animate-waveform-3" />
             <span className="w-0.5 h-3.5 bg-white rounded-full animate-waveform-4" />
           </div>
-        ) : (
+        ) : value.trim() ? (
           <ArrowUp className="w-4 h-4 text-white stroke-[2.5]" />
+        ) : (
+          <Mic className="w-4 h-4 text-white" />
         )}
       </button>
     </div>

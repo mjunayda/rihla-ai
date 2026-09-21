@@ -27,7 +27,7 @@ export const AppShell: React.FC = () => {
       {/* 390x844 mobile viewport frame */}
       <div className="w-full max-w-[390px] h-screen flex flex-col bg-bg relative overflow-hidden shadow-2xl">
         {/* Scrollable content area for active screen */}
-        <main className="flex-1 overflow-y-auto overscroll-contain flex flex-col">
+        <main className="flex-1 overflow-y-auto overscroll-contain flex flex-col min-h-0">
           <Outlet />
         </main>
 
