@@ -1,5 +1,5 @@
 /* src/theme/tokens.css */
-:root {
+:root, .light {
   /* Brand */
   --grad: linear-gradient(100deg,#F75AF7 0%,#883BF9 26%,#512DF9 48%,#2F87F3 74%,#03F7EC 100%);
   --grad-2: linear-gradient(135deg,#883BF9,#2F87F3); /* small fills: avatars, airline logos */

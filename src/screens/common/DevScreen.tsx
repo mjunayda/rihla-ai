@@ -7,11 +7,8 @@ import {
   Moon,
   Sparkles,
   Navigation,
-  Layers,
   Check,
   Plane,
-  MapPin,
-  UserCheck,
   Clock,
   AlertTriangle,
   ShieldCheck,
@@ -19,7 +16,25 @@ import {
   MessageSquare,
   ArrowRight,
   Luggage,
+  Search,
+  Bell,
+  MapPin,
+  UserCheck,
+  Layers,
 } from 'lucide-react';
+import {
+  Button,
+  Pill,
+  FilterChip,
+  Avatar,
+  Card,
+  ListRow,
+  Input,
+  OTPInput,
+  Toggle,
+  Segmented,
+  Stepper,
+} from '@/components/ui';
 import {
   mockFlights,
   mockPosts,
@@ -34,6 +49,22 @@ type MockTab = 'flights' | 'posts' | 'trips' | 'travellers' | 'notifications';
 export const DevScreen: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
+
+  // Interactive states for primitives preview
+  const [selectedChips, setSelectedChips] = useState<string[]>(['direct', 'baggage']);
+  const [otpValue, setOtpValue] = useState('123');
+  const [toggleAlerts, setToggleAlerts] = useState(true);
+  const [toggleCheckin, setToggleCheckin] = useState(false);
+  const [segmentedClass, setSegmentedClass] = useState<'economy' | 'business' | 'first'>('economy');
+  const [stepperAdults, setStepperAdults] = useState(2);
+  const [selectedCardId, setSelectedCardId] = useState<number>(2);
+  const [inputValue, setInputValue] = useState('Muhammad Junaid');
+
+  const toggleChip = (id: string) => {
+    setSelectedChips((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const tokenList = [
     { label: '--bg (page)', bgClass: 'bg-bg', borderClass: 'border-ln', textClass: 'text-tx' },
@@ -52,6 +83,43 @@ export const DevScreen: React.FC = () => {
     { label: '--wn (warning)', bgClass: 'bg-wn', borderClass: 'border-ln', textClass: 'text-sf' },
     { label: '--er (error)', bgClass: 'bg-er', borderClass: 'border-ln', textClass: 'text-sf' },
   ];
+
+  // Helper preview container rendering Light and Dark simultaneously
+  const Preview: React.FC<{
+    title: string;
+    subtitle?: string;
+    children: React.ReactNode;
+  }> = ({ title, subtitle, children }) => (
+    <div className="flex flex-col gap-2 rounded-[18px] border border-ln p-3.5 bg-sf">
+      <div className="flex items-center justify-between border-b border-ln pb-2">
+        <h3 className="text-xs font-bold text-tx uppercase tracking-wider">{title}</h3>
+        {subtitle && <span className="text-[11px] text-t3">{subtitle}</span>}
+      </div>
+      <div className="grid grid-cols-1 gap-2.5">
+        {/* Light preview */}
+        <div className="light rounded-[14px] bg-bg text-tx border border-ln p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between border-b border-ln pb-1.5">
+            <span className="text-[10px] font-bold text-t2 tracking-wider uppercase">
+              {copy.primitives.lightPreview}
+            </span>
+            <span className="font-mono text-[9.5px] text-t3">light tokens</span>
+          </div>
+          <div className="flex flex-col gap-2">{children}</div>
+        </div>
+
+        {/* Dark preview */}
+        <div className="dark rounded-[14px] bg-bg text-tx border border-ln p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between border-b border-ln pb-1.5">
+            <span className="text-[10px] font-bold text-t2 tracking-wider uppercase">
+              {copy.primitives.darkPreview}
+            </span>
+            <span className="font-mono text-[9.5px] text-t3">dark tokens</span>
+          </div>
+          <div className="flex flex-col gap-2">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-bg text-tx p-4 pb-12 flex flex-col gap-6 max-w-[390px] mx-auto">
@@ -106,6 +174,419 @@ export const DevScreen: React.FC = () => {
           <code className="font-mono text-ia">&lt;html&gt;</code> and updates all semantic CSS tokens
           instantly.
         </p>
+      </section>
+
+      {/* UI PRIMITIVES BATCH 1 (SPEC §5) */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-tx">{copy.primitives.sectionTitle}</h2>
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-sb text-t2 font-semibold">
+              SPEC §5
+            </span>
+          </div>
+          <p className="text-xs text-t3">{copy.primitives.sectionSubtitle}</p>
+        </div>
+
+        {/* 1. BUTTON */}
+        <Preview
+          title={copy.primitives.button.title}
+          subtitle="sm 38 / md 48 / lg 56 · Primary gradient + shadow · Focus visible rings"
+        >
+          {/* Full width LG */}
+          <Button variant="primary" size="lg" fullWidth>
+            {copy.primitives.button.primaryLg}
+          </Button>
+
+          {/* MD variants */}
+          <div className="grid grid-cols-1 gap-2">
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Plane className="w-4 h-4" />}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              {copy.primitives.button.primaryMd}
+            </Button>
+            <Button variant="secondary" size="md">
+              {copy.primitives.button.secondary}
+            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="neutral" size="md">
+                {copy.primitives.button.neutral}
+              </Button>
+              <Button variant="danger" size="md">
+                {copy.primitives.button.danger}
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="ghost" size="md">
+                {copy.primitives.button.ghost}
+              </Button>
+              <Button variant="primary" size="md" loading>
+                {copy.primitives.button.loading}
+              </Button>
+            </div>
+          </div>
+
+          {/* SM + Disabled */}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <Button variant="primary" size="sm">
+              {copy.primitives.button.primarySm}
+            </Button>
+            <Button variant="neutral" size="sm" disabled>
+              {copy.primitives.button.disabled}
+            </Button>
+          </div>
+        </Preview>
+
+        {/* 2. PILL */}
+        <Preview
+          title={copy.primitives.pill.title}
+          subtitle="10.5px/700 · r99 · tinted bg ~16% + matching text"
+        >
+          <div className="flex flex-wrap gap-1.5 items-center">
+            <Pill variant="neutral">{copy.primitives.pill.neutral}</Pill>
+            <Pill variant="brand">{copy.primitives.pill.brand}</Pill>
+            <Pill variant="ai">{copy.primitives.pill.ai}</Pill>
+            <Pill variant="success" icon={<Check className="w-3 h-3" />}>
+              {copy.primitives.pill.success}
+            </Pill>
+            <Pill variant="warning">{copy.primitives.pill.warning}</Pill>
+            <Pill variant="error">{copy.primitives.pill.error}</Pill>
+            <Pill variant="social">{copy.primitives.pill.social}</Pill>
+          </div>
+        </Preview>
+
+        {/* 3. FILTER CHIP */}
+        <Preview
+          title={copy.primitives.filterChip.title}
+          subtitle="11.5px/600 · 7×12 pad · interactive toggle + selected state"
+        >
+          <div className="flex flex-wrap gap-2 items-center">
+            <FilterChip
+              selected={selectedChips.includes('direct')}
+              onClick={() => toggleChip('direct')}
+            >
+              {copy.primitives.filterChip.direct}
+            </FilterChip>
+            <FilterChip
+              selected={selectedChips.includes('budget')}
+              onClick={() => toggleChip('budget')}
+            >
+              {copy.primitives.filterChip.budget}
+            </FilterChip>
+            <FilterChip
+              selected={selectedChips.includes('flexible')}
+              onClick={() => toggleChip('flexible')}
+            >
+              {copy.primitives.filterChip.flexible}
+            </FilterChip>
+            <FilterChip
+              selected={selectedChips.includes('baggage')}
+              onClick={() => toggleChip('baggage')}
+            >
+              {copy.primitives.filterChip.baggage}
+            </FilterChip>
+          </div>
+        </Preview>
+
+        {/* 4. AVATAR */}
+        <Preview
+          title={copy.primitives.avatar.title}
+          subtitle="24/32/40/56/78 · r50% · gradient fills · white 800 initials · story rings"
+        >
+          {/* Sizes */}
+          <div className="flex items-end justify-between gap-2 pb-2 border-b border-ln">
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={24} initials="MJ" gradient="azure-cyan" />
+              <span className="font-mono text-[9px] text-t3">24</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={32} initials="FA" gradient="fuchsia-violet" />
+              <span className="font-mono text-[9px] text-t3">32</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={40} initials="ZK" gradient="grad-2" />
+              <span className="font-mono text-[9px] text-t3">40</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={56} initials="AS" gradient="indigo-fuchsia" />
+              <span className="font-mono text-[9px] text-t3">56</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={78} initials="RA" gradient="cyan-azure" />
+              <span className="font-mono text-[9px] text-t3">78</span>
+            </div>
+          </div>
+
+          {/* Rings & Gradients */}
+          <div className="flex items-center justify-around gap-2 pt-1">
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={40} initials="NS" storyRing="unseen" gradient="fuchsia-violet" />
+              <span className="text-[10px] text-soc font-bold">
+                {copy.primitives.avatar.unseenStory}
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={40} initials="VW" storyRing="seen" gradient="grad-2" />
+              <span className="text-[10px] text-t2 font-medium">
+                {copy.primitives.avatar.seenStory}
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Avatar size={40} initials="ST" storyRing="none" gradient="azure-cyan" />
+              <span className="text-[10px] text-t3">
+                {copy.primitives.avatar.noStory}
+              </span>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 5. CARD */}
+        <Preview
+          title={copy.primitives.card.title}
+          subtitle="--sf fill · 1px --ln · r18 · Selected = accent border + 2px ring"
+        >
+          <div className="grid grid-cols-1 gap-2.5">
+            <Card
+              selected={selectedCardId === 1}
+              onClick={() => setSelectedCardId(1)}
+              className="flex items-start justify-between gap-3"
+            >
+              <div>
+                <h4 className="text-sm font-bold text-tx leading-tight">
+                  {copy.primitives.card.standardTitle}
+                </h4>
+                <p className="text-xs text-t2 mt-1">{copy.primitives.card.standardDesc}</p>
+              </div>
+              {selectedCardId === 1 && (
+                <Pill variant="brand">{copy.primitives.card.selectedBadge}</Pill>
+              )}
+            </Card>
+
+            <Card
+              selected={selectedCardId === 2}
+              onClick={() => setSelectedCardId(2)}
+              className="flex items-start justify-between gap-3"
+            >
+              <div>
+                <h4 className="text-sm font-bold text-tx leading-tight">
+                  {copy.primitives.card.selectedTitle}
+                </h4>
+                <p className="text-xs text-t2 mt-1">{copy.primitives.card.selectedDesc}</p>
+              </div>
+              {selectedCardId === 2 && (
+                <Pill variant="brand">{copy.primitives.card.selectedBadge}</Pill>
+              )}
+            </Card>
+          </div>
+        </Preview>
+
+        {/* 6. LIST ROW */}
+        <Preview
+          title={copy.primitives.listRow.title}
+          subtitle="34px icon tile (r11, --sb) · title/caption · chevron · --ln divider"
+        >
+          <div className="flex flex-col">
+            <ListRow
+              icon={<ShieldCheck className="w-4 h-4 text-ia" />}
+              title={copy.primitives.listRow.row1Title}
+              caption={copy.primitives.listRow.row1Caption}
+              showChevron
+              hasDivider
+            />
+            <ListRow
+              icon={<Plane className="w-4 h-4 text-ia" />}
+              title={copy.primitives.listRow.row2Title}
+              caption={copy.primitives.listRow.row2Caption}
+              actionSlot={<Pill variant="brand">ACTIVE</Pill>}
+              showChevron={false}
+              hasDivider
+            />
+            <ListRow
+              icon={<Bell className="w-4 h-4 text-ia" />}
+              title={copy.primitives.listRow.row3Title}
+              caption={copy.primitives.listRow.row3Caption}
+              actionSlot={
+                <Toggle checked={toggleAlerts} onChange={setToggleAlerts} />
+              }
+              showChevron={false}
+              hasDivider={false}
+            />
+          </div>
+        </Preview>
+
+        {/* 7. INPUT */}
+        <Preview
+          title={copy.primitives.input.title}
+          subtitle="52px · r14 · 1.5px border · label 12.5/600 · helper 11.5 · focus & error states"
+        >
+          <div className="flex flex-col gap-3">
+            <Input
+              label={copy.primitives.input.defaultLabel}
+              placeholder={copy.primitives.input.defaultPlaceholder}
+              helperText={copy.primitives.input.defaultHelper}
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+            />
+
+            <Input
+              label={copy.primitives.input.focusedLabel}
+              defaultValue={copy.primitives.input.focusedPlaceholder}
+              leftAdornment={<Search className="w-4 h-4 text-t3" />}
+            />
+
+            <Input
+              label={copy.primitives.input.errorLabel}
+              defaultValue={copy.primitives.input.errorPlaceholder}
+              errorMessage={copy.primitives.input.errorMessage}
+            />
+
+            <Input
+              label={copy.primitives.input.disabledLabel}
+              defaultValue={copy.primitives.input.disabledValue}
+              helperText={copy.primitives.input.disabledHelper}
+              disabled
+            />
+          </div>
+        </Preview>
+
+        {/* 8. OTP INPUT */}
+        <Preview
+          title={copy.primitives.otp.title}
+          subtitle="6 boxes 40×52 · r12 · mono 19/800 · focused accent border + ring"
+        >
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-semibold text-t2">
+                {copy.primitives.otp.label}
+              </span>
+              <OTPInput
+                value={otpValue}
+                onChange={setOtpValue}
+              />
+              <span className="text-[11.5px] text-t3 text-center">
+                {copy.primitives.otp.helper}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-ln">
+              <span className="text-[11px] font-bold text-er uppercase">Error State (Simulated)</span>
+              <OTPInput
+                value="999000"
+                onChange={() => {}}
+                hasError
+              />
+              <span className="text-[11.5px] text-er font-medium text-center">
+                {copy.primitives.otp.errorHelper}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-ln">
+              <span className="text-[11px] font-bold text-t3 uppercase">Disabled State</span>
+              <OTPInput
+                value="123456"
+                onChange={() => {}}
+                disabled
+              />
+            </div>
+          </div>
+        </Preview>
+
+        {/* 9. TOGGLE */}
+        <Preview
+          title={copy.primitives.toggle.title}
+          subtitle="42×25 track · 20px knob · On = grad-2 · Accessible switch role"
+        >
+          <div className="flex flex-col gap-2.5">
+            <Toggle
+              checked={toggleAlerts}
+              onChange={setToggleAlerts}
+              label={copy.primitives.toggle.notificationsLabel}
+            />
+            <Toggle
+              checked={toggleCheckin}
+              onChange={setToggleCheckin}
+              label={copy.primitives.toggle.autoCheckinLabel}
+            />
+            <Toggle
+              checked={false}
+              onChange={() => {}}
+              disabled
+              label={copy.primitives.toggle.disabledLabel}
+            />
+          </div>
+        </Preview>
+
+        {/* 10. SEGMENTED CONTROL */}
+        <Preview
+          title={copy.primitives.segmented.title}
+          subtitle="--sb track r12 · Active = --sf fill + soft shadow 700"
+        >
+          <Segmented
+            value={segmentedClass}
+            onChange={(val) => setSegmentedClass(val as 'economy' | 'business' | 'first')}
+            options={[
+              { value: 'economy', label: copy.primitives.segmented.economy },
+              { value: 'business', label: copy.primitives.segmented.business },
+              { value: 'first', label: copy.primitives.segmented.first },
+            ]}
+          />
+        </Preview>
+
+        {/* 11. STEPPER */}
+        <Preview
+          title={copy.primitives.stepper.title}
+          subtitle="Bordered pill · − / count(800, tabular) / + · Min touch targets ≥ 34px"
+        >
+          <div className="flex flex-col gap-3">
+            {/* Interactive */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-tx">
+                {copy.primitives.stepper.adultsLabel}
+              </span>
+              <Stepper
+                value={stepperAdults}
+                onChange={setStepperAdults}
+                min={1}
+                max={9}
+              />
+            </div>
+
+            {/* Min bound reached */}
+            <div className="flex items-center justify-between border-t border-ln pt-2">
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold text-t2">
+                  {copy.primitives.stepper.roomsLabel} (Min bound = 0)
+                </span>
+                <span className="text-[10.5px] text-t3">Minus button disabled</span>
+              </div>
+              <Stepper
+                value={0}
+                onChange={() => {}}
+                min={0}
+                max={5}
+              />
+            </div>
+
+            {/* Max bound reached */}
+            <div className="flex items-center justify-between border-t border-ln pt-2">
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold text-t2">
+                  Max capacity (Max bound = 9)
+                </span>
+                <span className="text-[10.5px] text-t3">Plus button disabled</span>
+              </div>
+              <Stepper
+                value={9}
+                onChange={() => {}}
+                min={1}
+                max={9}
+              />
+            </div>
+          </div>
+        </Preview>
       </section>
 
       {/* MOCK DATA VERIFICATION SECTION (SPEC §7) */}
