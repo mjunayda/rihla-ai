@@ -223,3 +223,35 @@ export interface BookedTrip {
   createdAt: string;
 }
 
+export type PinCategory =
+  | 'All'
+  | 'Mountains'
+  | 'Beaches'
+  | 'City'
+  | 'Umrah'
+  | 'Food'
+  | 'Adventure';
+
+export type PinAspect = 'tall' | 'square' | 'portrait';
+
+export interface Pin {
+  id: string;
+  title: string;
+  subtitle: string;
+  country: string;
+  categories: PinCategory[];
+  startingPricePKR: number;
+  priceHint: string;
+  aspect: PinAspect;
+  gradientVariant: string;
+  gradientBackground: string;
+  description: string;
+  bestTimeToVisit: string;
+  duration: string;
+  highlights: string[];
+  tags: string[];
+  flightDeepLinkQuery: string;
+  relatedPinIds: string[];
+  imageUrl?: string;
+}
+

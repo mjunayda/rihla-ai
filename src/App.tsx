@@ -13,7 +13,7 @@ import {
   NotificationPrimerScreen,
 } from '@/screens/auth';
 import { HomeScreen, PostDetailView } from '@/screens/home';
-import { DiscoverScreen } from '@/screens/discover';
+import { DiscoverScreen, PinDetailScreen } from '@/screens/discover';
 import { RihlaScreen } from '@/screens/rihla';
 import { TripsScreen } from '@/screens/trips';
 import { ProfileScreen } from '@/screens/profile';
@@ -51,6 +51,8 @@ export const App: React.FC = () => {
         {/* Full-screen push views without bottom TabBar */}
         <Route path="/home/post/:postId" element={<PostDetailView />} />
         <Route path="/post/:postId" element={<PostDetailView />} />
+        <Route path="/discover/pin/:pinId" element={<PinDetailScreen />} />
+        <Route path="/pin/:pinId" element={<PinDetailScreen />} />
 
         {/* App Route Group — Wrapped in AppShell with bottom TabBar */}
         <Route element={<AppShell />}>

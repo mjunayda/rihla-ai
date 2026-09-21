@@ -4,3 +4,4 @@ export * from './posts';
 export * from './trips';
 export * from './travellers';
 export * from './notifications';
+export * from './pins';
