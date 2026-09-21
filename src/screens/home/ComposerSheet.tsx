@@ -235,7 +235,7 @@ export const ComposerSheet: React.FC<ComposerSheetProps> = ({
                       viewBox="0 0 400 500"
                       preserveAspectRatio="none"
                     >
-                      <path d={preset.svgPath} fill="#FFFFFF" opacity="0.6" />
+                      <path d={preset.svgPath} fill="var(--sf)" opacity="0.6" />
                     </svg>
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

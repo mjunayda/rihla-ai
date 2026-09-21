@@ -266,8 +266,8 @@ export const TravelMapView: React.FC = () => {
         <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="routeGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#7D44F5" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#03F7EC" stopOpacity="0.8" />
+              <stop offset="0%" stopColor="var(--ia)" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="var(--aiq)" stopOpacity="0.8" />
             </linearGradient>
           </defs>
           {filteredPins
@@ -294,7 +294,7 @@ export const TravelMapView: React.FC = () => {
               key={pin.id}
               onClick={() => setSelectedPin(pin)}
               style={{
-                left: `${pin.coords.x}%`,
+                insetInlineStart: `${pin.coords.x}%`,
                 top: `${pin.coords.y}%`,
                 transform: 'translate(-50%, -50%)',
               }}

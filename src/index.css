@@ -37,6 +37,13 @@
   --color-dot-indigo: var(--dot-indigo);
   --color-dot-cyan: var(--dot-cyan);
 
+  --color-brand-google-blue: var(--brand-google-blue);
+  --color-brand-google-green: var(--brand-google-green);
+  --color-brand-google-yellow: var(--brand-google-yellow);
+  --color-brand-google-red: var(--brand-google-red);
+  --color-brand-jazzcash: var(--brand-jazzcash);
+  --color-brand-easypaisa: var(--brand-easypaisa);
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --font-tajawal: 'Tajawal', sans-serif;
@@ -231,6 +238,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .animate-shimmer,
   .animate-dot-1,
   .animate-dot-2,
@@ -246,7 +261,11 @@
   .animate-voice-ring-2,
   .animate-sheet-up,
   .animate-modal-pop,
-  .animate-toast-drop {
+  .animate-toast-drop,
+  .animate-spin,
+  .animate-ping,
+  .animate-pulse,
+  .animate-bounce {
     animation: none !important;
     transform: none !important;
   }

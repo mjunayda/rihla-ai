@@ -213,7 +213,7 @@ export const TripDetailScreen: React.FC = () => {
                   size="sm"
                   gradientVariant={trip.host.gradientVariant}
                 />
-                <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-ia text-sf flex items-center justify-center text-[8px] font-bold">
+                <div className="absolute -bottom-1 -end-1 w-3.5 h-3.5 rounded-full bg-ia text-sf flex items-center justify-center text-[8px] font-bold">
                   H
                 </div>
               </div>

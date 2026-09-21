@@ -11,7 +11,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 18,500',
     aspect: 'tall',
     gradientVariant: 'gradient-indigo-fuchsia',
-    gradientBackground: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 35%, #4C1D95 70%, #701A75 100%)',
+    gradientBackground: 'var(--grad-indigo-fuchsia)',
     description:
       'Ringed by magnificent 7,000m peaks including Rakaposhi and Ultar Sar, Hunza Valley boasts terraced apricot orchards, ancient cliffside forts, and the azure waters of Attabad Lake.',
     bestTimeToVisit: 'April – October',
@@ -36,7 +36,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 24,000',
     aspect: 'portrait',
     gradientVariant: 'grad-2',
-    gradientBackground: 'linear-gradient(135deg, #18181B 0%, #3F3F46 40%, #71717A 75%, #38BDF8 100%)',
+    gradientBackground: 'var(--grad-2)',
     description:
       'The threshold to K2 and the Baltoro Glacier, Skardu is famous for the sweeping white sand dunes of Sarfaranga surrounded by snow-capped peaks, tranquil Upper Kachura lake, and Shigar Valley.',
     bestTimeToVisit: 'May – September',
@@ -61,7 +61,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 14,000',
     aspect: 'tall',
     gradientVariant: 'gradient-cyan-azure',
-    gradientBackground: 'linear-gradient(135deg, #064E3B 0%, #047857 45%, #059669 70%, #0EA5E9 100%)',
+    gradientBackground: 'var(--grad-cyan-azure)',
     description:
       'A lush alpine wonderland nestled in the Kaghan Valley. Glacier-fed rivers, vibrant green plateaus, and mythical Lake Saif-ul-Malook create one of Pakistan’s most beloved mountain escapes.',
     bestTimeToVisit: 'June – September',
@@ -86,7 +86,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 48,000',
     aspect: 'square',
     gradientVariant: 'grad-2',
-    gradientBackground: 'linear-gradient(135deg, #1E1B4B 0%, #4338CA 40%, #0284C7 70%, #06B6D4 100%)',
+    gradientBackground: 'var(--grad-2)',
     description:
       'A global crossroads of ambition and luxury. From towering architectural spectacles like Burj Khalifa and the Marina promenade to fragrant spice souks in Deira and golden desert safaris.',
     bestTimeToVisit: 'November – March',
@@ -111,7 +111,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 85,000',
     aspect: 'tall',
     gradientVariant: 'gradient-fuchsia-violet',
-    gradientBackground: 'linear-gradient(135deg, #4A044E 0%, #701A75 35%, #86198F 65%, #2563EB 100%)',
+    gradientBackground: 'var(--grad-fuchsia-violet)',
     description:
       'A city echoing millennia of Roman, Byzantine, and Ottoman history. Stroll under the domes of Hagia Sophia, explore the aromatic Grand Bazaar, and cruise between Europe and Asia on the Bosphorus.',
     bestTimeToVisit: 'April – May & Sept – November',
@@ -136,7 +136,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 78,000',
     aspect: 'portrait',
     gradientVariant: 'gradient-azure-cyan',
-    gradientBackground: 'linear-gradient(135deg, #0C4A6E 0%, #0369A1 40%, #0284C7 70%, #2DD4BF 100%)',
+    gradientBackground: 'var(--grad-azure-cyan)',
     description:
       'The crown jewel of the Turkish Riviera, where rugged cliffs tumble into crystalline turquoise Mediterranean waters. Ancient Roman harbor walls surround lively cafes and pristine private beaches.',
     bestTimeToVisit: 'May – October',
@@ -161,7 +161,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 62,000',
     aspect: 'tall',
     gradientVariant: 'gradient-fuchsia-violet',
-    gradientBackground: 'linear-gradient(135deg, #1C1917 0%, #44403C 40%, #78350F 75%, #F59E0B 100%)',
+    gradientBackground: 'var(--grad-fuchsia-violet)',
     description:
       'The vibrant capital on the Caspian Sea combines historic stone fortresses of Icherisheher with Zaha Hadid’s futuristic Heydar Aliyev Center and the illuminated tri-tower Flame Towers.',
     bestTimeToVisit: 'April – June & Sept – October',
@@ -186,7 +186,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 68,000',
     aspect: 'square',
     gradientVariant: 'gradient-cyan-azure',
-    gradientBackground: 'linear-gradient(135deg, #14532D 0%, #15803D 40%, #0369A1 75%, #06B6D4 100%)',
+    gradientBackground: 'var(--grad-cyan-azure)',
     description:
       'A tropical metropolis where gleaming steel skyscrapers rise alongside lush rainforest pockets. Celebrated for rainbow-stepped Batu Caves, diverse Malay-Chinese-Indian street food, and vibrant night bazaars.',
     bestTimeToVisit: 'Year-round (dryer May – July)',
@@ -211,7 +211,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 72,000',
     aspect: 'tall',
     gradientVariant: 'gradient-indigo-fuchsia',
-    gradientBackground: 'linear-gradient(135deg, #064E3B 0%, #065F46 35%, #047857 65%, #F59E0B 100%)',
+    gradientBackground: 'var(--grad-indigo-fuchsia)',
     description:
       'Embark on your sacred pilgrimage with serenity. Perform Tawaf around the Holy Kaaba at Masjid al-Haram, pray in the Rawdah at the Prophet’s Mosque in Madinah, and travel effortlessly via the Haramain High Speed Rail.',
     bestTimeToVisit: 'Year-round (cooler Nov – February)',
@@ -236,7 +236,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 22,000',
     aspect: 'portrait',
     gradientVariant: 'gradient-azure-cyan',
-    gradientBackground: 'linear-gradient(135deg, #1E293B 0%, #334155 35%, #0284C7 70%, #38BDF8 100%)',
+    gradientBackground: 'var(--grad-azure-cyan)',
     description:
       'Where the dramatic mountains of Balochistan descend directly into the turquoise Arabian Sea. Drive along the coastal highway past geological sculptures like the Princess of Hope to the stunning hammerhead peninsula.',
     bestTimeToVisit: 'November – February',
@@ -261,7 +261,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 16,000',
     aspect: 'tall',
     gradientVariant: 'gradient-cyan-azure',
-    gradientBackground: 'linear-gradient(135deg, #022C22 0%, #065F46 40%, #047857 70%, #34D399 100%)',
+    gradientBackground: 'var(--grad-cyan-azure)',
     description:
       'A breathtaking valley of emerald rivers, dense pine woods, and snow-fed lakes. Renowned for ancient Gandhara civilization relics, sweet fruit orchards, and the thrilling slopes of Malam Jabba.',
     bestTimeToVisit: 'May – September',
@@ -286,7 +286,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 92,000',
     aspect: 'portrait',
     gradientVariant: 'gradient-fuchsia-violet',
-    gradientBackground: 'linear-gradient(135deg, #431407 0%, #78350F 40%, #B45309 70%, #F97316 100%)',
+    gradientBackground: 'var(--grad-fuchsia-violet)',
     description:
       'A dreamlike volcanic landscape riddled with honeycombed hills, towering fairy chimneys, and ancient subterranean cities carved into stone. Best experienced from a hot-air balloon basket at sunrise.',
     bestTimeToVisit: 'April – June & Sept – October',
@@ -311,7 +311,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 54,000',
     aspect: 'square',
     gradientVariant: 'grad-2',
-    gradientBackground: 'linear-gradient(135deg, #18181B 0%, #27272A 40%, #0E7490 75%, #06B6D4 100%)',
+    gradientBackground: 'var(--grad-2)',
     description:
       'Where modern architectural grandeur harmonizes with Arabian heritage. From I.M. Pei’s iconic Museum of Islamic Art and Katara Cultural Village to the bustling falcon souks and waterfront cafes of Souq Waqif.',
     bestTimeToVisit: 'November – April',
@@ -336,7 +336,7 @@ export const mockPins: Pin[] = [
     priceHint: 'Flights from Rs 76,000',
     aspect: 'tall',
     gradientVariant: 'gradient-cyan-azure',
-    gradientBackground: 'linear-gradient(135deg, #064E3B 0%, #0F766E 40%, #0369A1 75%, #06B6D4 100%)',
+    gradientBackground: 'var(--grad-cyan-azure)',
     description:
       'Dramatic vertical limestone karsts erupting from turquoise seas, hidden emerald lagoons, and soft coral sands. Explore legendary Phi Phi Islands, enjoy sea kayaking through sea caves, and taste fresh street pad thai.',
     bestTimeToVisit: 'November – April',

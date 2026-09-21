@@ -52,13 +52,13 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
           <defs>
             {/* Violet gradient for highlighted visited countries */}
             <linearGradient id="violetCountryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#883BF9" />
-              <stop offset="100%" stopColor="#512DF9" />
+              <stop offset="0%" stopColor="var(--ia)" />
+              <stop offset="100%" stopColor="var(--dot-indigo)" />
             </linearGradient>
 
             {/* Glowing pin pulse */}
             <filter id="glowPin" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#7D44F5" floodOpacity="0.8" />
+              <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="var(--ia)" floodOpacity="0.8" />
             </filter>
           </defs>
 
@@ -185,12 +185,12 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 618 190 L 646 182 L 664 205 L 652 235 L 642 248 L 620 240 L 610 218 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="2"
             />
             {/* Pulsing home base marker for Lahore / Karachi */}
-            <circle cx="642" cy="208" r="4.5" fill="#03F7EC" filter="url(#glowPin)" />
-            <circle cx="642" cy="208" r="7" stroke="#03F7EC" strokeWidth="1.2" opacity="0.6" className="animate-ping" />
+            <circle cx="642" cy="208" r="4.5" fill="var(--aiq)" filter="url(#glowPin)" />
+            <circle cx="642" cy="208" r="7" stroke="var(--aiq)" strokeWidth="1.2" opacity="0.6" className="animate-ping" />
           </g>
 
           {/* 2. SAUDI ARABIA (SA) — Umrah / Jeddah */}
@@ -198,10 +198,10 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 536 200 L 576 195 L 596 235 L 578 268 L 542 260 L 530 220 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="1.8"
             />
-            <circle cx="548" cy="236" r="3.5" fill="#F865F7" filter="url(#glowPin)" />
+            <circle cx="548" cy="236" r="3.5" fill="var(--soc)" filter="url(#glowPin)" />
           </g>
 
           {/* 3. UNITED ARAB EMIRATES (AE) — Dubai */}
@@ -209,10 +209,10 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 590 222 L 606 220 L 608 234 L 594 238 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="1.8"
             />
-            <circle cx="600" cy="226" r="3" fill="#39E2D8" filter="url(#glowPin)" />
+            <circle cx="600" cy="226" r="3" fill="var(--aiq)" filter="url(#glowPin)" />
           </g>
 
           {/* 4. TURKEY (TR) — Istanbul / Cappadocia */}
@@ -220,10 +220,10 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 515 152 L 565 148 L 568 168 L 522 172 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="1.8"
             />
-            <circle cx="530" cy="158" r="3.5" fill="#F865F7" filter="url(#glowPin)" />
+            <circle cx="530" cy="158" r="3.5" fill="var(--soc)" filter="url(#glowPin)" />
           </g>
 
           {/* 5. AZERBAIJAN (AZ) — Baku */}
@@ -231,10 +231,10 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 578 152 L 598 150 L 602 165 L 582 168 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="1.8"
             />
-            <circle cx="592" cy="158" r="3" fill="#39E2D8" filter="url(#glowPin)" />
+            <circle cx="592" cy="158" r="3" fill="var(--aiq)" filter="url(#glowPin)" />
           </g>
 
           {/* 6. THAILAND (TH) — Bangkok */}
@@ -242,10 +242,10 @@ export const WorldMapSvg: React.FC<WorldMapSvgProps> = ({ onOpenMap, className =
             <path
               d="M 726 242 L 744 242 L 742 278 L 734 290 L 728 274 Z"
               fill="url(#violetCountryGrad)"
-              stroke="#AC9AFF"
+              stroke="var(--ia)"
               strokeWidth="1.8"
             />
-            <circle cx="735" cy="265" r="3" fill="#03F7EC" filter="url(#glowPin)" />
+            <circle cx="735" cy="265" r="3" fill="var(--aiq)" filter="url(#glowPin)" />
           </g>
 
           {/* Connecting flight routes from Home (Lahore PK: 642, 208) */}

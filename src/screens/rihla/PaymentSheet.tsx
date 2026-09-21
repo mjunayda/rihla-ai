@@ -77,7 +77,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
           {/* 1. Google Pay (Default, Brand-Styled) */}
           <div
             onClick={() => setSelectedPaymentMethod('google_pay')}
-            className={`p-3.5 rounded-[18px] border transition-all cursor-pointer select-none relative ${
+            className={`p-4 rounded-[18px] border transition-all cursor-pointer select-none relative ${
               selectedPaymentMethod === 'google_pay'
                 ? 'bg-sf border-ia ring-2 ring-ia/20 shadow-sm'
                 : 'bg-sb/60 border-ln hover:border-ls'
@@ -87,7 +87,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
               <div className="flex items-center gap-3">
                 {/* Brand-styled Google Pay tile */}
                 <div className="w-10 h-10 rounded-[12px] bg-tx text-sf flex items-center justify-center font-bold text-[14px] shadow-sm">
-                  <span className="font-bold tracking-tight">G<span className="text-[#368DFA]">P</span><span className="text-[#F83A5F]">a</span><span className="text-[#00A968]">y</span></span>
+                  <span className="font-bold tracking-tight">G<span className="text-ia">P</span><span className="text-er">a</span><span className="text-ok">y</span></span>
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
@@ -257,7 +257,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
           {/* 4. JazzCash */}
           <div
             onClick={() => setSelectedPaymentMethod('jazzcash')}
-            className={`p-3.5 rounded-[18px] border transition-all select-none ${
+            className={`p-4 rounded-[18px] border transition-all select-none ${
               selectedPaymentMethod === 'jazzcash'
                 ? 'bg-sf border-ia ring-2 ring-ia/20 shadow-sm'
                 : 'bg-sb/60 border-ln hover:border-ls cursor-pointer'
@@ -265,7 +265,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-[12px] bg-[#E4002B]/10 border border-[#E4002B]/30 flex items-center justify-center font-bold text-[#E4002B] text-[13px]">
+                <div className="w-10 h-10 rounded-[12px] bg-brand-jazzcash/10 border border-brand-jazzcash/30 flex items-center justify-center font-bold text-brand-jazzcash text-[13px]">
                   JC
                 </div>
                 <div>
@@ -318,7 +318,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
           {/* 5. Easypaisa */}
           <div
             onClick={() => setSelectedPaymentMethod('easypaisa')}
-            className={`p-3.5 rounded-[18px] border transition-all select-none ${
+            className={`p-4 rounded-[18px] border transition-all select-none ${
               selectedPaymentMethod === 'easypaisa'
                 ? 'bg-sf border-ia ring-2 ring-ia/20 shadow-sm'
                 : 'bg-sb/60 border-ln hover:border-ls cursor-pointer'
@@ -326,7 +326,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({ isOpen, onClose }) =
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-[12px] bg-[#00A968]/10 border border-[#00A968]/30 flex items-center justify-center font-bold text-[#00A968] text-[13px]">
+                <div className="w-10 h-10 rounded-[12px] bg-brand-easypaisa/10 border border-brand-easypaisa/30 flex items-center justify-center font-bold text-brand-easypaisa text-[13px]">
                   EP
                 </div>
                 <div>

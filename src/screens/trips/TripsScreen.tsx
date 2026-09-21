@@ -52,13 +52,13 @@ export const TripsScreen: React.FC = () => {
               id="host-requests-btn"
               type="button"
               onClick={() => navigate('/trips/requests')}
-              className="relative p-2 rounded-xl bg-sb border border-ln text-tx hover:border-ia transition-colors flex items-center justify-center cursor-pointer"
+              className="relative min-w-[36px] min-h-[36px] p-2 rounded-xl bg-sb border border-ln text-tx hover:border-ia transition-colors flex items-center justify-center cursor-pointer"
               title={copy.screens.trips.hostRequestsBadge}
               aria-label={copy.screens.trips.hostRequestsBadge}
             >
               <Bell className="w-4 h-4 text-ia" />
               {pendingCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-er text-white text-[9.5px] font-mono font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-er text-white text-[9.5px] font-mono font-bold flex items-center justify-center">
                   {pendingCount}
                 </span>
               )}

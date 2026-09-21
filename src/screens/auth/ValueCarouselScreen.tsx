@@ -15,7 +15,7 @@ export const ValueCarouselScreen: React.FC = () => {
       body: copy.screens.carousel.slide1.body,
       icon: Plane,
       badge: 'AI Flight Agent',
-      accentColor: 'from-[#883BF9]/25 via-[#2F87F3]/15 to-[#03F7EC]/20',
+      accentColor: 'from-ia/25 via-aiq/15 to-aiq/20',
       tagline: 'Autonomous Flight Booking',
     },
     {
@@ -24,7 +24,7 @@ export const ValueCarouselScreen: React.FC = () => {
       body: copy.screens.carousel.slide2.body,
       icon: ShieldCheck,
       badge: 'Verified Holds',
-      accentColor: 'from-[#03F7EC]/20 via-[#2F87F3]/20 to-[#883BF9]/25',
+      accentColor: 'from-aiq/20 via-ia/20 to-ia/25',
       tagline: 'Real-time PKR Quotes',
     },
     {
@@ -33,7 +33,7 @@ export const ValueCarouselScreen: React.FC = () => {
       body: copy.screens.carousel.slide3.body,
       icon: Users,
       badge: 'Connected Travel',
-      accentColor: 'from-[#F75AF7]/25 via-[#883BF9]/20 to-[#512DF9]/25',
+      accentColor: 'from-soc/25 via-ia/20 to-ia/25',
       tagline: 'Shared Group Journeys',
     },
   ];

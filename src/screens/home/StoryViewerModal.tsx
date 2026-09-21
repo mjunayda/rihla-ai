@@ -268,7 +268,7 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
           viewBox="0 0 400 500"
           preserveAspectRatio="none"
         >
-          <path d={activeSlide.svgPath} fill="#FFFFFF" opacity="0.6" />
+          <path d={activeSlide.svgPath} fill="var(--sf)" opacity="0.6" />
         </svg>
 
         {/* Top and bottom subtle dark scrims for legibility */}
