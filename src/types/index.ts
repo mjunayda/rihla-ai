@@ -1,0 +1,160 @@
+export interface Airline {
+  id: string;
+  name: string;
+  code: 'PK' | 'PA' | 'ER' | 'SV' | 'EK' | 'QR';
+  gradient: string;
+  accentColor: string;
+}
+
+export interface FlightSegment {
+  flightNumber: string;
+  departureAirport: string; // KHI, LHE, ISB, JED, DXB
+  departureCity: string;
+  departureTime: string; // HH:mm
+  arrivalAirport: string;
+  arrivalCity: string;
+  arrivalTime: string; // HH:mm
+  duration: string; // e.g. "4h 30m"
+  stops: number; // 0 or 1
+  stopAirport?: string;
+  nextDayArrival?: boolean;
+}
+
+export interface Flight {
+  id: string;
+  airline: Airline;
+  outbound: FlightSegment;
+  returnFlight?: FlightSegment;
+  origin: string;
+  destination: string;
+  departureDate: string; // YYYY-MM-DD
+  returnDate?: string;
+  passengers: number;
+  cabinClass: 'Economy' | 'Business';
+  totalPricePKR: number; // between Rs 48,000–185,000
+  pricePerPersonPKR: number;
+  baggage: string; // "Hand baggage only (7kg)" vs "30kg checked + 7kg hand"
+  hasCheckedBaggage: boolean;
+  refundable: boolean;
+  refundPolicy: string;
+  selectionReason: string; // one-line selection reason
+  quoteExpiresAt: string; // ISO string
+  quoteExpirySeconds: number; // remaining seconds countdown
+}
+
+export type AvatarGradient =
+  | 'grad-2'
+  | 'gradient-fuchsia-violet'
+  | 'gradient-azure-cyan'
+  | 'gradient-indigo-fuchsia'
+  | 'gradient-cyan-azure';
+
+export const gradientTokenMap: Record<AvatarGradient, string> = {
+  'grad-2': 'var(--grad-2)',
+  'gradient-fuchsia-violet': 'var(--grad-fuchsia-violet)',
+  'gradient-azure-cyan': 'var(--grad-azure-cyan)',
+  'gradient-indigo-fuchsia': 'var(--grad-indigo-fuchsia)',
+  'gradient-cyan-azure': 'var(--grad-cyan-azure)',
+};
+
+export interface Author {
+  id: string;
+  name: string;
+  handle: string;
+  initials: string;
+  gradientVariant: AvatarGradient;
+}
+
+export interface BookableStrip {
+  destination: string;
+  route: string;
+  startingPricePKR: number;
+  ctaText: string;
+}
+
+export interface Post {
+  id: string;
+  author: Author;
+  location: 'Hunza' | 'Skardu' | 'Dubai' | 'Istanbul';
+  country: 'Pakistan' | 'United Arab Emirates' | 'Turkey';
+  caption: string;
+  likeCount: number;
+  commentCount: number;
+  timestamp: string;
+  bookableStrip?: BookableStrip;
+}
+
+export interface TripHost {
+  id: string;
+  name: string;
+  initials: string;
+  gradientVariant: AvatarGradient;
+  verified: boolean;
+  rating: number;
+  tripsCompleted: number;
+}
+
+export interface TripMember {
+  id: string;
+  name: string;
+  initials: string;
+  gradientVariant: AvatarGradient;
+}
+
+export interface Trip {
+  id: string;
+  title: string;
+  origin: string;
+  destination: string;
+  routeStops: string[];
+  host: TripHost;
+  dates: string;
+  totalSeats: number;
+  filledSeats: number;
+  availableSeats: number;
+  perPersonCostPKR: number;
+  members: TripMember[];
+  isFull: boolean;
+}
+
+export type FieldConfidence = 'high' | 'low';
+
+export interface SavedTraveller {
+  id: string;
+  surname: string;
+  givenNames: string;
+  documentNumber: string;
+  documentType: 'Passport' | 'CNIC';
+  dateOfBirth: string;
+  nationality: string;
+  issuingCountry: string;
+  expiryDate: string;
+  gender: 'M' | 'F';
+  isPrimary?: boolean;
+  fieldConfidence?: {
+    surname?: FieldConfidence;
+    givenNames?: FieldConfidence;
+    documentNumber?: FieldConfidence;
+    dateOfBirth?: FieldConfidence;
+    nationality?: FieldConfidence;
+    expiryDate?: FieldConfidence;
+  };
+}
+
+export type NotificationType = 'booking_reminder' | 'join_request' | 'fare_drop';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  timestamp: string;
+  isRead: boolean;
+  actionRoute?: string;
+  meta?: {
+    flightCode?: string;
+    tripId?: string;
+    route?: string;
+    priceDropPKR?: number;
+  };
+}

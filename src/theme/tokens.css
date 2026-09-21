@@ -3,6 +3,16 @@
   /* Brand */
   --grad: linear-gradient(100deg,#F75AF7 0%,#883BF9 26%,#512DF9 48%,#2F87F3 74%,#03F7EC 100%);
   --grad-2: linear-gradient(135deg,#883BF9,#2F87F3); /* small fills: avatars, airline logos */
+  --grad-fuchsia-violet: linear-gradient(135deg, #F75AF7, #883BF9);
+  --grad-azure-cyan: linear-gradient(135deg, #2F87F3, #03F7EC);
+  --grad-indigo-fuchsia: linear-gradient(135deg, #512DF9, #F75AF7);
+  --grad-cyan-azure: linear-gradient(135deg, #00C5BC, #368DFA);
+  --grad-airline-pia: linear-gradient(135deg, #00A968, #2F87F3);
+  --grad-airline-airblue: linear-gradient(135deg, #2F87F3, #03F7EC);
+  --grad-airline-serene: linear-gradient(135deg, #883BF9, #2F87F3);
+  --grad-airline-saudia: linear-gradient(135deg, #C17E00, #00A968);
+  --grad-airline-emirates: linear-gradient(135deg, #F83A5F, #883BF9);
+  --grad-airline-qatar: linear-gradient(135deg, #512DF9, #F75AF7);
 
   /* Semantic — LIGHT */
   --bg:#F8F7FC;   /* page */

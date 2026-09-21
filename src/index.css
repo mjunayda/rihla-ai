@@ -26,6 +26,10 @@
 
   --background-image-grad: var(--grad);
   --background-image-grad-2: var(--grad-2);
+  --background-image-grad-fuchsia-violet: var(--grad-fuchsia-violet);
+  --background-image-grad-azure-cyan: var(--grad-azure-cyan);
+  --background-image-grad-indigo-fuchsia: var(--grad-indigo-fuchsia);
+  --background-image-grad-cyan-azure: var(--grad-cyan-azure);
 
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
