@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "./theme/tokens.css";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-sf: var(--sf);
+  --color-rs: var(--rs);
+  --color-sb: var(--sb);
+  --color-tx: var(--tx);
+  --color-t2: var(--t2);
+  --color-t3: var(--t3);
+  --color-ln: var(--ln);
+  --color-ls: var(--ls);
+  --color-ia: var(--ia);
+  --color-aiq: var(--aiq);
+  --color-soc: var(--soc);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-wn: var(--wn);
+  --color-wn-bg: var(--wn-bg);
+  --color-er: var(--er);
+  --color-er-bg: var(--er-bg);
+
+  --shadow-brand: var(--shadow-brand);
+  --ring-brand: var(--ring);
+
+  --background-image-grad: var(--grad);
+  --background-image-grad-2: var(--grad-2);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-tajawal: 'Tajawal', sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--tx);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

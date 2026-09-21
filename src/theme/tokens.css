@@ -1,0 +1,36 @@
+/* src/theme/tokens.css */
+:root {
+  /* Brand */
+  --grad: linear-gradient(100deg,#F75AF7 0%,#883BF9 26%,#512DF9 48%,#2F87F3 74%,#03F7EC 100%);
+  --grad-2: linear-gradient(135deg,#883BF9,#2F87F3); /* small fills: avatars, airline logos */
+
+  /* Semantic — LIGHT */
+  --bg:#F8F7FC;   /* page */
+  --sf:#FFFFFF;   /* cards */
+  --rs:#FFFFFF;   /* raised (toasts) */
+  --sb:#F1EFF8;   /* subtle fill: chips, secondary buttons, KV rows */
+  --tx:#16142A;   /* primary text */
+  --t2:#514D66;   /* secondary text */
+  --t3:#8A85A3;   /* tertiary / placeholder */
+  --ln:#E3E0EE;   /* borders, dividers */
+  --ls:#C9C5DA;   /* strong lines: grab handles */
+  --ia:#7D44F5;   /* interactive accent (violet 600) */
+  --aiq:#008680;  /* AI accent (cyan 600) */
+  --soc:#DA3BDB;  /* social accent (fuchsia 500) */
+
+  /* Status */
+  --ok:#00A968;  --ok-bg:rgba(0,169,104,.18);
+  --wn:#C17E00;  --wn-bg:rgba(193,126,0,.18);
+  --er:#F83A5F;  --er-bg:rgba(248,58,95,.16);
+
+  /* Effects */
+  --shadow-brand: 0 6px 18px -6px rgba(136,59,249,.55);
+  --ring: 0 0 0 3px rgba(147,111,255,.22);
+}
+.dark {
+  --bg:#0B0A16; --sf:#16142A; --rs:#24223A; --sb:#1E1B33;
+  --tx:#F1EFF8; --t2:#A8A3BF; --t3:#6D6885;
+  --ln:#2A2743; --ls:#3A3750;
+  --ia:#AC9AFF; --aiq:#39E2D8; --soc:#F865F7;
+  --wn:#E49A22; --er:#FF7D89;
+}
