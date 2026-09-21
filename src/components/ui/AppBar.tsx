@@ -10,11 +10,12 @@ export interface AppBarAction {
 }
 
 export interface AppBarProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   showBack?: boolean;
   onBack?: () => void;
   backAriaLabel?: string;
+  leading?: React.ReactNode;
   actions?: React.ReactNode | AppBarAction[];
   className?: string;
 }
@@ -25,6 +26,7 @@ export const AppBar: React.FC<AppBarProps> = ({
   showBack = true,
   onBack,
   backAriaLabel = 'Go back',
+  leading,
   actions,
   className = '',
 }) => {
@@ -32,9 +34,11 @@ export const AppBar: React.FC<AppBarProps> = ({
     <header
       className={`relative flex items-center justify-between w-full min-h-[52px] px-4 py-2 bg-sf border-b border-ln ${className}`}
     >
-      {/* Back button or spacer */}
+      {/* Leading slot: custom leading component, or back button, or spacer */}
       <div className="flex items-center min-w-[40px] flex-shrink-0">
-        {showBack ? (
+        {leading ? (
+          leading
+        ) : showBack ? (
           <button
             type="button"
             onClick={onBack}
@@ -51,16 +55,20 @@ export const AppBar: React.FC<AppBarProps> = ({
       </div>
 
       {/* Title block */}
-      <div className="flex-1 text-center px-2 truncate">
-        <h1 className="text-[16px] font-extrabold text-tx tracking-tight truncate leading-tight">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="text-[11.5px] font-medium text-t2 truncate leading-tight mt-0.5">
-            {subtitle}
-          </p>
-        )}
-      </div>
+      {title ? (
+        <div className="flex-1 text-center px-2 truncate">
+          <h1 className="text-[16px] font-extrabold text-tx tracking-tight truncate leading-tight">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-[11.5px] font-medium text-t2 truncate leading-tight mt-0.5">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="flex-1" />
+      )}
 
       {/* Actions */}
       <div className="flex items-center justify-end min-w-[40px] gap-2 flex-shrink-0">

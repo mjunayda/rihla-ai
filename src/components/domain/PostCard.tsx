@@ -24,11 +24,14 @@ export interface PostCardProps {
     startingPricePKR: number;
     ctaText: string;
   };
+  isLiked?: boolean;
+  isBookmarked?: boolean;
   onLikeToggle?: (isLiked: boolean) => void;
   onCommentClick?: () => void;
   onShareClick?: () => void;
   onBookmarkToggle?: (isBookmarked: boolean) => void;
   onBookTripClick?: () => void;
+  onPostClick?: () => void;
   className?: string;
   id?: string;
 }
@@ -43,33 +46,43 @@ export const PostCard: React.FC<PostCardProps> = ({
   country = post?.country ?? 'Pakistan',
   caption = post?.caption ??
     'Golden autumn arrived at Karimabad early this morning. The apricot orchards are fiery orange against the snow-capped peak of Rakaposhi (7,788m).',
-  imageUrl,
+  imageUrl = post?.imageUrl,
   likeCount = post?.likeCount ?? 428,
   commentCount = post?.commentCount ?? 36,
   timestamp = post?.timestamp ?? '2h ago',
   bookableStrip = post?.bookableStrip,
+  isLiked: controlledLiked,
+  isBookmarked: controlledBookmarked,
   onLikeToggle,
   onCommentClick,
   onShareClick,
   onBookmarkToggle,
   onBookTripClick,
+  onPostClick,
   className = '',
   id,
 }) => {
-  const [isLiked, setIsLiked] = useState(false);
-  const [currentLikes, setCurrentLikes] = useState(likeCount);
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [internalLiked, setInternalLiked] = useState(false);
+  const [internalBookmarked, setInternalBookmarked] = useState(false);
 
-  const handleLike = () => {
+  const isLiked = controlledLiked !== undefined ? controlledLiked : internalLiked;
+  const isBookmarked = controlledBookmarked !== undefined ? controlledBookmarked : internalBookmarked;
+
+  const handleLike = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const nextLiked = !isLiked;
-    setIsLiked(nextLiked);
-    setCurrentLikes((prev) => (nextLiked ? prev + 1 : prev - 1));
+    if (controlledLiked === undefined) {
+      setInternalLiked(nextLiked);
+    }
     onLikeToggle?.(nextLiked);
   };
 
-  const handleBookmark = () => {
+  const handleBookmark = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const nextBookmarked = !isBookmarked;
-    setIsBookmarked(nextBookmarked);
+    if (controlledBookmarked === undefined) {
+      setInternalBookmarked(nextBookmarked);
+    }
     onBookmarkToggle?.(nextBookmarked);
   };
 
@@ -107,7 +120,12 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {/* 4:5 Image Area with bottom gradient + location overlay */}
-      <div className="relative w-full aspect-[4/5] rounded-[14px] overflow-hidden bg-sb flex items-center justify-center">
+      <div
+        onClick={onPostClick}
+        className={`relative w-full aspect-[4/5] rounded-[14px] overflow-hidden bg-sb flex items-center justify-center ${
+          onPostClick ? 'cursor-pointer active:opacity-95 transition-opacity' : ''
+        }`}
+      >
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -146,7 +164,12 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {/* Caption */}
-      <p className="text-[13.5px] text-tx leading-relaxed">
+      <p
+        onClick={onPostClick}
+        className={`text-[13.5px] text-tx leading-relaxed ${
+          onPostClick ? 'cursor-pointer' : ''
+        }`}
+      >
         <span className="font-bold text-tx me-1">{authorName}</span>
         {caption}
       </p>
@@ -163,13 +186,16 @@ export const PostCard: React.FC<PostCardProps> = ({
           aria-label={copy.domain.postCard.likeAria}
         >
           <Heart className={`w-4 h-4 ${isLiked ? 'fill-er text-er' : ''}`} />
-          <span className="font-mono tabular-nums">{currentLikes.toLocaleString()}</span>
+          <span className="font-mono tabular-nums">{likeCount.toLocaleString()}</span>
         </button>
 
         {/* Comment */}
         <button
           type="button"
-          onClick={onCommentClick}
+          onClick={(e) => {
+            e.stopPropagation();
+            onCommentClick ? onCommentClick() : onPostClick?.();
+          }}
           className="flex items-center gap-1.5 text-[12.5px] font-semibold text-t2 hover:text-tx transition-colors"
           aria-label={copy.domain.postCard.commentAria}
         >
@@ -180,7 +206,10 @@ export const PostCard: React.FC<PostCardProps> = ({
         {/* Share */}
         <button
           type="button"
-          onClick={onShareClick}
+          onClick={(e) => {
+            e.stopPropagation();
+            onShareClick?.();
+          }}
           className="text-t2 hover:text-tx transition-colors p-1"
           aria-label={copy.domain.postCard.shareAria}
         >
@@ -203,18 +232,21 @@ export const PostCard: React.FC<PostCardProps> = ({
       {/* Optional "Book a trip here" strip CTA */}
       {bookableStrip && (
         <div className="mt-1 bg-sb/90 border border-ln rounded-[12px] p-2.5 flex items-center justify-between gap-2.5">
-          <div className="flex flex-col">
-            <span className="text-[11.5px] font-bold text-tx">
-              {copy.domain.postCard.bookTripStrip}: {bookableStrip.destination}
+          <div className="flex flex-col min-w-0">
+            <span className="text-[12px] font-bold text-tx truncate">
+              {bookableStrip.destination} — from Rs {bookableStrip.startingPricePKR.toLocaleString()}
             </span>
-            <span className="text-[10.5px] text-t3 font-mono">
-              {copy.domain.postCard.fromPrice} PKR {bookableStrip.startingPricePKR.toLocaleString()} · {bookableStrip.route}
+            <span className="text-[10.5px] text-t3 font-mono truncate">
+              {bookableStrip.route}
             </span>
           </div>
           <Button
             size="sm"
             variant="primary"
-            onClick={onBookTripClick}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBookTripClick?.();
+            }}
             className="flex-shrink-0 min-h-[34px] px-3 text-[12px]"
           >
             {bookableStrip.ctaText}

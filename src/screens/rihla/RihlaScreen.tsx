@@ -35,10 +35,18 @@ import {
   defaultFlightFilters,
   filterAndSortFlights,
 } from './filterUtils';
+import { useLocation } from 'react-router-dom';
 import { copy } from '@/copy';
 
 export const RihlaScreen: React.FC = () => {
-  const [inputValue, setInputValue] = useState('');
+  const location = useLocation();
+  const [inputValue, setInputValue] = useState(location.state?.prefilledMessage || '');
+
+  useEffect(() => {
+    if (location.state?.prefilledMessage) {
+      setInputValue(location.state.prefilledMessage);
+    }
+  }, [location.state]);
   const [filters, setFilters] = useState<FlightFilters>(defaultFlightFilters);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);

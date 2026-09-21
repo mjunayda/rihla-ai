@@ -74,12 +74,21 @@ export interface BookableStrip {
   ctaText: string;
 }
 
+export interface PostComment {
+  id: string;
+  postId: string;
+  author: Author;
+  text: string;
+  timestamp: string;
+}
+
 export interface Post {
   id: string;
   author: Author;
-  location: 'Hunza' | 'Skardu' | 'Dubai' | 'Istanbul';
-  country: 'Pakistan' | 'United Arab Emirates' | 'Turkey';
+  location: string;
+  country: string;
   caption: string;
+  imageUrl?: string;
   likeCount: number;
   commentCount: number;
   timestamp: string;
