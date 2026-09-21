@@ -2,7 +2,16 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useThemeStore } from '@/store/useThemeStore';
 import { AppShell } from '@/components/layout/AppShell';
-import { SplashScreen, OnboardingScreen, AuthScreen } from '@/screens/auth';
+import {
+  SplashScreen,
+  ValueCarouselScreen,
+  RoleSelectionScreen,
+  PhoneEntryScreen,
+  OtpScreen,
+  ProfileSetupScreen,
+  InterestCaptureScreen,
+  NotificationPrimerScreen,
+} from '@/screens/auth';
 import { HomeScreen } from '@/screens/home';
 import { DiscoverScreen } from '@/screens/discover';
 import { RihlaScreen } from '@/screens/rihla';
@@ -28,8 +37,15 @@ export const App: React.FC = () => {
       <Routes>
         {/* Auth Route Group — NO TabBar */}
         <Route path="/" element={<SplashScreen />} />
-        <Route path="/onboarding" element={<OnboardingScreen />} />
-        <Route path="/auth" element={<AuthScreen />} />
+        <Route path="/onboarding" element={<ValueCarouselScreen />} />
+        <Route path="/auth/carousel" element={<ValueCarouselScreen />} />
+        <Route path="/auth/role" element={<RoleSelectionScreen />} />
+        <Route path="/auth/phone" element={<PhoneEntryScreen />} />
+        <Route path="/auth/otp" element={<OtpScreen />} />
+        <Route path="/auth/profile" element={<ProfileSetupScreen />} />
+        <Route path="/auth/interests" element={<InterestCaptureScreen />} />
+        <Route path="/auth/notifications" element={<NotificationPrimerScreen />} />
+        <Route path="/auth" element={<Navigate to="/auth/phone" replace />} />
         <Route path="/dev" element={<DevScreen />} />
 
         {/* App Route Group — Wrapped in AppShell with bottom TabBar */}
