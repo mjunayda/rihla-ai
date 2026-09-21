@@ -26,6 +26,7 @@ export const useAgentEngine = () => {
     selectFlight,
     setIsThinking,
     setIsSearching,
+    setIsPassengerSheetOpen,
     resetBooking,
     visibleFlightCount,
     presentedFlights,
@@ -184,16 +185,27 @@ export const useAgentEngine = () => {
 
   const handleSelectFlight = useCallback(
     (flightId: string) => {
-      const flight = presentedFlights.find((f) => f.id === flightId);
+      const flight =
+        presentedFlights.find((f) => f.id === flightId) ||
+        mockFlights.find((f) => f.id === flightId);
       if (!flight) return;
 
       selectFlight(flight);
+
+      // Format exact one-line restatement per SPEC §6 / prompt:
+      // "Emirates EK603, departing 09:45 — 2 seats at Rs 164,500 total."
+      const cleanFlightNumber = flight.outbound.flightNumber.replace(/\s+/g, ' ').replace(/-/g, '');
+      const oneLineRestatement = `${flight.airline.name} ${cleanFlightNumber}, departing ${flight.outbound.departureTime} — ${flight.passengers} seats at Rs ${flight.totalPricePKR.toLocaleString()} total.`;
+
       addMessage({
         role: 'agent',
-        content: `${copy.screens.rihla.selectedPrefix} ${flight.airline.name} (${flight.outbound.flightNumber}) · PKR ${flight.totalPricePKR.toLocaleString()}. ${copy.screens.rihla.selectedStatusMsg}`,
+        content: oneLineRestatement,
+        flightsShown: true,
       });
+
+      setIsPassengerSheetOpen(true);
     },
-    [presentedFlights, selectFlight, addMessage]
+    [presentedFlights, selectFlight, addMessage, setIsPassengerSheetOpen]
   );
 
   return {

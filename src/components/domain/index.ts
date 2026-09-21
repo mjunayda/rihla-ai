@@ -8,3 +8,4 @@ export * from './PostCard';
 export * from './MasonryTile';
 export * from './StoryTray';
 export * from './LogoMark';
+export * from './FlightCompactRow';

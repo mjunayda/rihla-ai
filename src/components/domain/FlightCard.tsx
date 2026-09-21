@@ -26,6 +26,7 @@ export interface FlightCardProps {
   secondsLeft?: number;
   selected?: boolean;
   onSelect?: () => void;
+  onViewDetail?: () => void;
   className?: string;
   id?: string;
 }
@@ -50,6 +51,7 @@ export const FlightCard: React.FC<FlightCardProps> = ({
   secondsLeft = flight?.quoteExpirySeconds ?? 840,
   selected = false,
   onSelect,
+  onViewDetail,
   className = '',
   id,
 }) => {
@@ -87,9 +89,10 @@ export const FlightCard: React.FC<FlightCardProps> = ({
   return (
     <div
       id={id}
-      className={`bg-sf rounded-[18px] border transition-colors ${
-        selected ? 'border-ia ring-2 ring-ia/30' : 'border-ln'
-      } p-4 flex flex-col gap-3 ${className}`}
+      onClick={onViewDetail}
+      className={`bg-sf rounded-[18px] border transition-all ${
+        selected ? 'border-ia ring-2 ring-ia/30' : 'border-ln hover:border-ls'
+      } p-4 flex flex-col gap-3 ${onViewDetail ? 'cursor-pointer hover:shadow-sm' : ''} ${className}`}
     >
       {/* Header: Airline tile + Name + Reason Badges */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -197,7 +200,10 @@ export const FlightCard: React.FC<FlightCardProps> = ({
         <Button
           variant={selected ? 'secondary' : 'primary'}
           size="sm"
-          onClick={onSelect}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect?.();
+          }}
           className="flex-shrink-0 min-w-[84px]"
         >
           {selected ? copy.domain.flightCard.selected : copy.domain.flightCard.select}

@@ -1,5 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, RotateCcw, Compass, ArrowRight, Mic, PlaneTakeoff } from 'lucide-react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import {
+  Sparkles,
+  RotateCcw,
+  Compass,
+  ArrowRight,
+  Mic,
+  PlaneTakeoff,
+  ChevronRight,
+} from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
 import { ChatBubble } from '@/components/ui/ChatBubble';
 import { ChatBar } from '@/components/ui/ChatBar';
@@ -7,12 +15,23 @@ import { ThinkingDots } from '@/components/ui/ThinkingDots';
 import { Pill } from '@/components/ui/Pill';
 import { FlightCard } from '@/components/domain/FlightCard';
 import { useBookingStore } from '@/store/bookingStore';
+import { mockFlights } from '@/mocks/flights';
 import { useAgentEngine } from './useAgentEngine';
 import { VoiceModeOverlay } from './VoiceModeOverlay';
+import { AllFlightsSheet } from './AllFlightsSheet';
+import { FiltersSheet } from './FiltersSheet';
+import { FareDetailView } from './FareDetailView';
+import { PassengerSheetPlaceholder } from './PassengerSheetPlaceholder';
+import {
+  FlightFilters,
+  defaultFlightFilters,
+  filterAndSortFlights,
+} from './filterUtils';
 import { copy } from '@/copy';
 
 export const RihlaScreen: React.FC = () => {
   const [inputValue, setInputValue] = useState('');
+  const [filters, setFilters] = useState<FlightFilters>(defaultFlightFilters);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
@@ -23,13 +42,43 @@ export const RihlaScreen: React.FC = () => {
     isSearching,
     isVoiceOpen,
     setIsVoiceOpen,
+    isPassengerSheetOpen,
+    setIsPassengerSheetOpen,
+    isAllFlightsOpen,
+    setIsAllFlightsOpen,
+    isFiltersOpen,
+    setIsFiltersOpen,
+    activeFareDetailFlight,
+    setActiveFareDetailFlight,
     presentedFlights,
     visibleFlightCount,
     selectedFlightId,
+    selectedFlight,
     resetBooking,
   } = useBookingStore();
 
   const { handleSendMessage, handleSelectFlight } = useAgentEngine();
+
+  // Dynamically filtered and sorted flights for the "See all 47" sheet
+  const filteredAndSortedFlights = useMemo(
+    () => filterAndSortFlights(mockFlights, filters),
+    [filters]
+  );
+
+  const handleQuickToggleFilter = (type: 'nonstop' | 'checked' | 'refundable') => {
+    setFilters((prev) => {
+      if (type === 'nonstop') {
+        return { ...prev, stops: prev.stops === 'nonstop' ? 'any' : 'nonstop' };
+      }
+      if (type === 'checked') {
+        return { ...prev, baggage: prev.baggage === 'checked' ? 'any' : 'checked' };
+      }
+      if (type === 'refundable') {
+        return { ...prev, refundableOnly: !prev.refundableOnly };
+      }
+      return prev;
+    });
+  };
 
   // Auto-scroll on new messages, streaming updates, and flight cards
   const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
@@ -221,9 +270,28 @@ export const RihlaScreen: React.FC = () => {
                 flight={flight}
                 selected={selectedFlightId === flight.id}
                 onSelect={() => handleSelectFlight(flight.id)}
+                onViewDetail={() => setActiveFareDetailFlight(flight)}
                 className="transition-all duration-300"
               />
             ))}
+
+            {/* "See all 47" pill under the cards */}
+            {visibleFlightCount >= 3 && (
+              <div className="flex items-center justify-center pt-1 pb-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAllFlightsOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sb border border-ia/35 hover:border-ia text-tx font-bold text-[13px] shadow-sm hover:bg-ia/10 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ia"
+                >
+                  <Sparkles className="w-4 h-4 text-ia flex-shrink-0" />
+                  <span>{copy.screens.rihla.seeAllPill}</span>
+                  <span className="text-[11px] font-mono font-medium text-t3">
+                    PKR 48,000+
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-ia flex-shrink-0" />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -249,6 +317,55 @@ export const RihlaScreen: React.FC = () => {
         onSendQuery={(query) => {
           handleSendMessage(query);
         }}
+      />
+
+      {/* BottomSheet for All 47 Flights with compact rows */}
+      <AllFlightsSheet
+        isOpen={isAllFlightsOpen}
+        onClose={() => setIsAllFlightsOpen(false)}
+        flights={filteredAndSortedFlights}
+        totalFlightCount={mockFlights.length}
+        selectedFlightId={selectedFlightId}
+        onSelectFlight={(flightId) => {
+          handleSelectFlight(flightId);
+          setIsAllFlightsOpen(false);
+        }}
+        onViewDetail={(flight) => {
+          setActiveFareDetailFlight(flight);
+        }}
+        onOpenFilters={() => setIsFiltersOpen(true)}
+        filters={filters}
+        onQuickToggleFilter={handleQuickToggleFilter}
+        onResetFilters={() => setFilters(defaultFlightFilters)}
+      />
+
+      {/* BottomSheet for Filters */}
+      <FiltersSheet
+        isOpen={isFiltersOpen}
+        onClose={() => setIsFiltersOpen(false)}
+        filters={filters}
+        onFiltersChange={setFilters}
+        matchingCount={filteredAndSortedFlights.length}
+      />
+
+      {/* Full-Screen Fare Detail View Push */}
+      {activeFareDetailFlight && (
+        <FareDetailView
+          flight={activeFareDetailFlight}
+          selected={selectedFlightId === activeFareDetailFlight.id}
+          onBack={() => setActiveFareDetailFlight(null)}
+          onSelectFlight={(flightId) => {
+            handleSelectFlight(flightId);
+            setActiveFareDetailFlight(null);
+          }}
+        />
+      )}
+
+      {/* Passenger Collection Sheet Placeholder */}
+      <PassengerSheetPlaceholder
+        isOpen={isPassengerSheetOpen}
+        onClose={() => setIsPassengerSheetOpen(false)}
+        flight={selectedFlight}
       />
     </div>
   );

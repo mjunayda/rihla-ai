@@ -47,6 +47,10 @@ export interface BookingIntentData {
   isThinking: boolean;
   isSearching: boolean;
   isVoiceOpen: boolean;
+  isPassengerSheetOpen: boolean;
+  isAllFlightsOpen: boolean;
+  isFiltersOpen: boolean;
+  activeFareDetailFlight: Flight | null;
   pnr: string;
 }
 
@@ -68,6 +72,10 @@ export interface BookingStore extends BookingIntentData {
   setIsThinking: (thinking: boolean) => void;
   setIsSearching: (searching: boolean) => void;
   setIsVoiceOpen: (open: boolean) => void;
+  setIsPassengerSheetOpen: (open: boolean) => void;
+  setIsAllFlightsOpen: (open: boolean) => void;
+  setIsFiltersOpen: (open: boolean) => void;
+  setActiveFareDetailFlight: (flight: Flight | null) => void;
   resetBooking: () => void;
 }
 
@@ -98,6 +106,10 @@ const initialBookingData: BookingIntentData = {
   isThinking: false,
   isSearching: false,
   isVoiceOpen: false,
+  isPassengerSheetOpen: false,
+  isAllFlightsOpen: false,
+  isFiltersOpen: false,
+  activeFareDetailFlight: null,
   pnr: 'SKY7Q2',
 };
 
@@ -171,6 +183,10 @@ export const useBookingStore = create<BookingStore>()(
           selectedFlightId: flight.id,
           selectedFlight: flight,
           state: 'selected',
+          isPassengerSheetOpen: true,
+          isAllFlightsOpen: false,
+          isFiltersOpen: false,
+          activeFareDetailFlight: null,
         }),
 
       setIsThinking: (isThinking: boolean) => set({ isThinking }),
@@ -178,6 +194,16 @@ export const useBookingStore = create<BookingStore>()(
       setIsSearching: (isSearching: boolean) => set({ isSearching }),
 
       setIsVoiceOpen: (isVoiceOpen: boolean) => set({ isVoiceOpen }),
+
+      setIsPassengerSheetOpen: (isPassengerSheetOpen: boolean) =>
+        set({ isPassengerSheetOpen }),
+
+      setIsAllFlightsOpen: (isAllFlightsOpen: boolean) => set({ isAllFlightsOpen }),
+
+      setIsFiltersOpen: (isFiltersOpen: boolean) => set({ isFiltersOpen }),
+
+      setActiveFareDetailFlight: (activeFareDetailFlight: Flight | null) =>
+        set({ activeFareDetailFlight }),
 
       resetBooking: () =>
         set({
