@@ -254,6 +254,72 @@ export const copy = {
       idleNote: 'Standard text input mode (gradient send button)',
     },
   },
+  domain: {
+    sectionTitle: 'Domain Components (SPEC §5)',
+    sectionSubtitle: 'FlightCard, RouteRail, SeatsIndicator, ScanFrame, VoiceOrb, PostCard, MasonryTile, StoryTray, LogoMark',
+    flightCard: {
+      title: 'FlightCard',
+      select: 'Select',
+      selected: 'Selected',
+      perPerson: 'per person',
+      total: 'total for 2 adults',
+      expiresIn: 'Quote expires in',
+      nonStop: 'Non-stop',
+      oneStop: '1 stop',
+      overnightBadge: '+1d',
+      stopsSuffix: 'stops',
+      baggageIncluded: 'Baggage included',
+    },
+    routeRail: {
+      title: 'RouteRail',
+      origin: 'Departure',
+      transit: 'Layover',
+      destination: 'Arrival',
+    },
+    seatsIndicator: {
+      title: 'SeatsIndicator',
+      available: 'seats available',
+      seatsFilled: 'seats filled',
+      full: 'Full (0 seats left)',
+    },
+    scanFrame: {
+      title: 'ScanFrame',
+      scanningHint: 'Align document within cyan frame',
+      mrzPreview: 'MRZ machine-readable preview',
+      qualityPass: 'Edges detected · In focus',
+    },
+    voiceOrb: {
+      title: 'VoiceOrb',
+      listening: 'Rihla is listening...',
+      tapPrompt: 'Tap orb to start voice search',
+      activeStatus: 'Bidirectional Voice Active',
+      idleStatus: 'Tap to Activate Voice',
+    },
+    postCard: {
+      title: 'PostCard',
+      bookTripStrip: 'Book a trip here',
+      fromPrice: 'from',
+      likeAria: 'Like post',
+      commentAria: 'Comment on post',
+      shareAria: 'Share post',
+      bookmarkAria: 'Bookmark destination',
+      moreOptionsAria: 'More options',
+    },
+    masonryTile: {
+      title: 'MasonryTile',
+      save: 'SAVE',
+      saved: 'SAVED',
+    },
+    storyTray: {
+      title: 'StoryTray',
+      yourStory: 'Your story +',
+    },
+    logoMark: {
+      title: 'LogoMark',
+      arabicMark: 'رحلة',
+      wordmark: 'RIHLA AI',
+    },
+  },
 } as const;
 
 export type Copy = typeof copy;

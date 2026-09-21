@@ -51,6 +51,17 @@ import {
   TabId,
 } from '@/components/ui';
 import {
+  FlightCard,
+  RouteRail,
+  SeatsIndicator,
+  ScanFrame,
+  VoiceOrb,
+  PostCard,
+  MasonryTile,
+  StoryTray,
+  LogoMark,
+} from '@/components/domain';
+import {
   mockFlights,
   mockPosts,
   mockTrips,
@@ -64,6 +75,18 @@ type MockTab = 'flights' | 'posts' | 'trips' | 'travellers' | 'notifications';
 export const DevScreen: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
+
+  // Interactive states for domain components preview
+  const [selectedFlightId, setSelectedFlightId] = useState<string>('FL-KHI-JED-01');
+  const [voiceOrbListening, setVoiceOrbListening] = useState(true);
+
+  const demoStories = [
+    { id: '1', name: 'Zara Khan', initials: 'ZK', gradientVariant: 'grad-2' as const, hasUnseen: true },
+    { id: '2', name: 'Fatima Ahmed', initials: 'FA', gradientVariant: 'gradient-fuchsia-violet' as const, hasUnseen: true },
+    { id: '3', name: 'Imran Tariq', initials: 'IT', gradientVariant: 'gradient-azure-cyan' as const, hasUnseen: false },
+    { id: '4', name: 'Sana Malik', initials: 'SM', gradientVariant: 'gradient-indigo-fuchsia' as const, hasUnseen: true },
+    { id: '5', name: 'Bilal Asghar', initials: 'BA', gradientVariant: 'gradient-cyan-azure' as const, hasUnseen: false },
+  ];
 
   // Interactive states for primitives preview (Batch 1)
   const [selectedChips, setSelectedChips] = useState<string[]>(['direct', 'baggage']);
@@ -1093,6 +1116,229 @@ export const DevScreen: React.FC = () => {
               </Button>
             </div>
           </div>
+        </Preview>
+      </section>
+
+      {/* DOMAIN COMPONENTS (SPEC §5) */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-tx">{copy.domain.sectionTitle}</h2>
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-ia/15 text-ia font-semibold">
+              SPEC §5
+            </span>
+          </div>
+          <p className="text-xs text-t3">{copy.domain.sectionSubtitle}</p>
+        </div>
+
+        {/* 1. LOGOMARK */}
+        <Preview
+          title={copy.domain.logoMark.title}
+          subtitle="Tajawal 700 Arabic 'رحلة' + Brand Gradient Text + Spaced Wordmark"
+        >
+          <div className="flex flex-col items-center justify-center gap-4 py-2">
+            <LogoMark size="display" showWordmark={true} />
+            <div className="flex items-center justify-around w-full pt-3 border-t border-ln">
+              <LogoMark size="lg" showWordmark={true} />
+              <LogoMark size="md" showWordmark={true} wordmarkPosition="side" />
+              <LogoMark size="sm" showWordmark={false} />
+            </div>
+          </div>
+        </Preview>
+
+        {/* 2. FLIGHTCARD */}
+        <Preview
+          title={copy.domain.flightCard.title}
+          subtitle="26px airline tile · Route grid 21/800 mono · Ticking quote countdown · Select CTA"
+        >
+          <div className="flex flex-col gap-3">
+            {/* Local Mock Flight 1 (Airblue Non-Stop) */}
+            <FlightCard
+              flight={mockFlights[0]}
+              selected={selectedFlightId === mockFlights[0].id}
+              onSelect={() => {
+                setSelectedFlightId(mockFlights[0].id);
+                setToastState({
+                  isOpen: true,
+                  message: `Selected ${mockFlights[0].airline.name} (${mockFlights[0].outbound.flightNumber})`,
+                  variant: 'success',
+                });
+              }}
+              secondsLeft={mockFlights[0].quoteExpirySeconds}
+            />
+
+            {/* Local Mock Flight 2 (Overnight Arrival + 1 stop) */}
+            <FlightCard
+              flight={mockFlights[1]}
+              selected={selectedFlightId === mockFlights[1].id}
+              onSelect={() => {
+                setSelectedFlightId(mockFlights[1].id);
+                setToastState({
+                  isOpen: true,
+                  message: `Selected ${mockFlights[1].airline.name} (${mockFlights[1].outbound.flightNumber})`,
+                  variant: 'success',
+                });
+              }}
+              secondsLeft={480}
+            />
+          </div>
+        </Preview>
+
+        {/* 3. ROUTERAIL */}
+        <Preview
+          title={copy.domain.routeRail.title}
+          subtitle="Vertical Origin (outline) → Gradient Line → Dest (cyan dot) + Stops"
+        >
+          <div className="bg-sf border border-ln rounded-[14px] p-4">
+            <RouteRail
+              origin={{
+                name: 'Karachi Jinnah Intl',
+                code: 'KHI',
+                time: '08:30',
+                caption: 'Terminal 1 · Gate B4',
+              }}
+              stops={[
+                {
+                  name: 'Muscat International',
+                  code: 'MCT',
+                  time: '10:45',
+                  caption: '1h 15m layover · Same aircraft',
+                },
+              ]}
+              destination={{
+                name: 'Jeddah King Abdulaziz Intl',
+                code: 'JED',
+                time: '14:20',
+                caption: 'Hajj & Umrah Terminal',
+              }}
+            />
+          </div>
+        </Preview>
+
+        {/* 4. SEATSINDICATOR */}
+        <Preview
+          title={copy.domain.seatsIndicator.title}
+          subtitle="8×8 r3 squares · filled = accent, free = --ln"
+        >
+          <div className="flex flex-col gap-3 bg-sf border border-ln rounded-[14px] p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-t2 font-medium">Lahore to Hunza Trip (4/6 filled):</span>
+              <SeatsIndicator totalSeats={6} filledSeats={4} />
+            </div>
+            <div className="flex items-center justify-between border-t border-ln pt-2">
+              <span className="text-xs text-t2 font-medium">Dubai Tech Trip (Full 4/4):</span>
+              <SeatsIndicator totalSeats={4} filledSeats={4} />
+            </div>
+            <div className="flex items-center justify-between border-t border-ln pt-2">
+              <span className="text-xs text-t2 font-medium">Skardu Expedition (1/8 filled):</span>
+              <SeatsIndicator totalSeats={8} filledSeats={1} />
+            </div>
+          </div>
+        </Preview>
+
+        {/* 5. SCANFRAME */}
+        <Preview
+          title={copy.domain.scanFrame.title}
+          subtitle="~1.55:1 aspect · 4 cyan corners (3px) · 16%↔84% 2.4s sweep · MRZ preview"
+        >
+          <ScanFrame isScanning={true} />
+        </Preview>
+
+        {/* 6. VOICEORB */}
+        <Preview
+          title={copy.domain.voiceOrb.title}
+          subtitle="120px gradient orb · 60px glow · 2 expanding cyan pulse rings"
+        >
+          <div className="flex flex-col items-center justify-center py-4">
+            <VoiceOrb
+              isListening={voiceOrbListening}
+              onClick={() => setVoiceOrbListening(!voiceOrbListening)}
+            />
+            <Button
+              variant="neutral"
+              size="sm"
+              className="mt-4"
+              onClick={() => setVoiceOrbListening(!voiceOrbListening)}
+            >
+              {voiceOrbListening ? 'Pause Voice Orb' : 'Activate Voice Orb'}
+            </Button>
+          </div>
+        </Preview>
+
+        {/* 7. POSTCARD */}
+        <Preview
+          title={copy.domain.postCard.title}
+          subtitle="Header · 4:5 image + bottom gradient + location · Actions · Bookable strip CTA"
+        >
+          <PostCard
+            post={mockPosts[0]}
+            onBookTripClick={() => {
+              setToastState({
+                isOpen: true,
+                message: `Navigating to booking for ${mockPosts[0].bookableStrip?.destination}`,
+                variant: 'ai',
+              });
+            }}
+          />
+        </Preview>
+
+        {/* 8. MASONRYTILE */}
+        <Preview
+          title={copy.domain.masonryTile.title}
+          subtitle="2-column masonry · r13 image · 8px/800 dark save pill top-right · caption overlay"
+        >
+          <div className="grid grid-cols-2 gap-2.5">
+            <MasonryTile
+              title="Attabad Lake"
+              subtitle="Hunza Valley"
+              aspect="tall"
+              saved={true}
+              onSaveToggle={(saved) => {
+                setToastState({
+                  isOpen: true,
+                  message: saved ? 'Saved Attabad Lake to travel board' : 'Removed Attabad Lake from board',
+                  variant: 'neutral',
+                });
+              }}
+            />
+            <MasonryTile
+              title="Passu Cones"
+              subtitle="Karakoram Highway"
+              aspect="portrait"
+              saved={false}
+              onSaveToggle={(saved) => {
+                setToastState({
+                  isOpen: true,
+                  message: saved ? 'Saved Passu Cones to travel board' : 'Removed Passu Cones from board',
+                  variant: 'neutral',
+                });
+              }}
+            />
+          </div>
+        </Preview>
+
+        {/* 9. STORYTRAY */}
+        <Preview
+          title={copy.domain.storyTray.title}
+          subtitle="h-scroll · First slot 'Your story +' · 40px ringed avatars · 9px truncated labels"
+        >
+          <StoryTray
+            stories={demoStories}
+            onStoryClick={(id) => {
+              setToastState({
+                isOpen: true,
+                message: `Opening story viewer for user #${id}`,
+                variant: 'neutral',
+              });
+            }}
+            onAddStoryClick={() => {
+              setToastState({
+                isOpen: true,
+                message: 'Opening story creator / camera',
+                variant: 'neutral',
+              });
+            }}
+          />
         </Preview>
       </section>
 

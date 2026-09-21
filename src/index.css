@@ -167,6 +167,57 @@
   animation: sound-wave 0.8s infinite ease-in-out 0.12s;
 }
 
+@keyframes scan-sweep {
+  0%, 100% {
+    top: 16%;
+  }
+  50% {
+    top: 84%;
+  }
+}
+
+@keyframes voice-pulse-1 {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  60% {
+    transform: scale(1.45);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes voice-pulse-2 {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  60% {
+    transform: scale(1.7);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+.animate-scan-line {
+  animation: scan-sweep 2.4s infinite ease-in-out;
+}
+
+.animate-voice-ring-1 {
+  animation: voice-pulse-1 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.animate-voice-ring-2 {
+  animation: voice-pulse-2 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+}
+
 .animate-sheet-up {
   animation: slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -190,6 +241,9 @@
   .animate-waveform-2,
   .animate-waveform-3,
   .animate-waveform-4,
+  .animate-scan-line,
+  .animate-voice-ring-1,
+  .animate-voice-ring-2,
   .animate-sheet-up,
   .animate-modal-pop,
   .animate-toast-drop {
