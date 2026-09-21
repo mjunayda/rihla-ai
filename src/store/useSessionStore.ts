@@ -9,6 +9,7 @@ export interface SessionData {
   homeAirport: string;
   interests: string[];
   verified: boolean;
+  bio: string;
 }
 
 export interface SessionState extends SessionData {
@@ -19,6 +20,7 @@ export interface SessionState extends SessionData {
   setHomeAirport: (airport: string) => void;
   setInterests: (interests: string[]) => void;
   setVerified: (verified: boolean) => void;
+  setBio: (bio: string) => void;
   setSession: (data: Partial<SessionData>) => void;
   resetSession: () => void;
 }
@@ -30,7 +32,8 @@ const defaultSession: SessionData = {
   handle: '@junaid.travels',
   homeAirport: 'LHE',
   interests: ['Mountains', 'Umrah & Ziyarat', 'City breaks'],
-  verified: false,
+  verified: true,
+  bio: 'Alpine enthusiast & autonomous travel advocate. 6 countries and counting across South Asia, Middle East & Caucasus.',
 };
 
 export const useSessionStore = create<SessionState>()(
@@ -46,6 +49,7 @@ export const useSessionStore = create<SessionState>()(
       setHomeAirport: (homeAirport: string) => set({ homeAirport }),
       setInterests: (interests: string[]) => set({ interests }),
       setVerified: (verified: boolean) => set({ verified }),
+      setBio: (bio: string) => set({ bio }),
       setSession: (data: Partial<SessionData>) =>
         set((state) => ({
           ...state,

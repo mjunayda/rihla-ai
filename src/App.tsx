@@ -16,7 +16,15 @@ import { HomeScreen, PostDetailView } from '@/screens/home';
 import { DiscoverScreen, PinDetailScreen } from '@/screens/discover';
 import { RihlaScreen } from '@/screens/rihla';
 import { TripsScreen } from '@/screens/trips';
-import { ProfileScreen } from '@/screens/profile';
+import {
+  ProfileScreen,
+  OtherProfileScreen,
+  TripArchiveScreen,
+  TravelMapView,
+  DocumentsWalletScreen,
+  EditProfileScreen,
+  SettingsScreen,
+} from '@/screens/profile';
 import { DevScreen } from '@/screens/common';
 
 export const App: React.FC = () => {
@@ -53,6 +61,14 @@ export const App: React.FC = () => {
         <Route path="/post/:postId" element={<PostDetailView />} />
         <Route path="/discover/pin/:pinId" element={<PinDetailScreen />} />
         <Route path="/pin/:pinId" element={<PinDetailScreen />} />
+        <Route path="/profile/edit" element={<EditProfileScreen />} />
+        <Route path="/profile/settings" element={<SettingsScreen />} />
+        <Route path="/profile/documents" element={<DocumentsWalletScreen />} />
+        <Route path="/profile/archive" element={<TripArchiveScreen />} />
+        <Route path="/profile/map" element={<TravelMapView />} />
+        <Route path="/profile/user/:userId" element={<OtherProfileScreen />} />
+        <Route path="/profile/user" element={<OtherProfileScreen />} />
+        <Route path="/profile/other" element={<OtherProfileScreen />} />
 
         {/* App Route Group — Wrapped in AppShell with bottom TabBar */}
         <Route element={<AppShell />}>
