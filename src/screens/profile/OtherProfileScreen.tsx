@@ -12,20 +12,25 @@ import {
   Grid,
   ListFilter,
   Users,
+  MoreHorizontal,
 } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
 import { Avatar } from '@/components/ui/Avatar';
 import { Pill } from '@/components/ui/Pill';
 import { Button } from '@/components/ui/Button';
+import { Toast } from '@/components/ui/Toast';
 import { Segmented } from '@/components/ui/Segmented';
 import { WorldMapSvg } from './WorldMapSvg';
 import { RouteRail } from '@/components/domain/RouteRail';
+import { ReportSheet } from '@/components/domain/ReportSheet';
 import { copy } from '@/copy';
 
 export const OtherProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isFollowing, setIsFollowing] = useState(false);
   const [tripsTab, setTripsTab] = useState<'grid' | 'timeline'>('grid');
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [showReportToast, setShowReportToast] = useState(false);
 
   const zaraTrips = [
     {
@@ -70,6 +75,14 @@ export const OtherProfileScreen: React.FC = () => {
         subtitle={copy.screens.profile.otherUser.zaraHandle}
         showBack={true}
         onBack={() => navigate(-1)}
+        actions={[
+          {
+            id: 'more-options',
+            icon: <MoreHorizontal className="w-4 h-4" />,
+            label: 'More options',
+            onClick: () => setIsReportOpen(true),
+          },
+        ]}
       />
 
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
@@ -312,6 +325,26 @@ export const OtherProfileScreen: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Report Profile Sheet */}
+      <ReportSheet
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        targetType="profile"
+        targetTitle={`${copy.screens.profile.otherUser.zaraName} (${copy.screens.profile.otherUser.zaraHandle})`}
+        onSubmitReport={() => {
+          setShowReportToast(true);
+        }}
+      />
+
+      {/* Success Toast */}
+      <Toast
+        isOpen={showReportToast}
+        onClose={() => setShowReportToast(false)}
+        variant="success"
+        message={copy.domain.reportSheet.successToast}
+        description={copy.domain.reportSheet.successToastDesc}
+      />
     </div>
   );
 };

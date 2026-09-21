@@ -10,6 +10,8 @@ import {
   RotateCcw,
   Check,
   AlertTriangle,
+  LifeBuoy,
+  ChevronRight,
 } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
 import { Toggle } from '@/components/ui/Toggle';
@@ -243,6 +245,33 @@ export const SettingsScreen: React.FC = () => {
               </div>
               <span className="text-[11px] text-t3 font-mono">v1.0</span>
             </div>
+          </div>
+        </div>
+
+        {/* HELP & SUPPORT */}
+        <div className="flex flex-col gap-2.5">
+          <span className="text-[12px] font-bold text-t3 uppercase tracking-wider">
+            {copy.support.title}
+          </span>
+          <div
+            id="settings-support-link"
+            onClick={() => navigate('/support')}
+            className="w-full bg-sf border border-ln rounded-[18px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:border-ia/40 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-[12px] bg-sb flex items-center justify-center text-ia">
+                <LifeBuoy className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[14px] font-bold text-tx block">
+                  {copy.support.faqSectionTitle} & Concierge
+                </span>
+                <span className="text-[11.5px] text-t3 leading-tight">
+                  Search guides, policies, or chat with live dispatch
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-t3 rtl:rotate-180" />
           </div>
         </div>
 

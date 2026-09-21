@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   RotateCcw,
@@ -7,6 +8,7 @@ import {
   MessageCircle,
   Clock,
   CheckCircle2,
+  LifeBuoy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -23,6 +25,7 @@ export const BookingFailureScreen: React.FC<BookingFailureScreenProps> = ({
   onTryAgain,
   onContactSupport,
 }) => {
+  const navigate = useNavigate();
   const {
     pnr,
     selectedFlight,
@@ -201,7 +204,19 @@ export const BookingFailureScreen: React.FC<BookingFailureScreenProps> = ({
             </div>
           )}
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-col gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                setIsSupportModalOpen(false);
+                navigate('/support');
+              }}
+              className="w-full flex items-center justify-center gap-1.5"
+            >
+              <LifeBuoy className="w-4 h-4 text-ia" />
+              <span>Browse Help & Refund FAQs</span>
+            </Button>
             <Button
               variant="neutral"
               size="md"

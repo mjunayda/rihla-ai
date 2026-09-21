@@ -179,7 +179,11 @@ export interface PassengerData {
   lowConfidenceFields: Partial<Record<PassengerFieldKey, boolean>>;
 }
 
-export type NotificationType = 'booking_reminder' | 'join_request' | 'fare_drop';
+export type NotificationType =
+  | 'booking_reminder'
+  | 'booking_confirmed'
+  | 'join_request'
+  | 'fare_drop';
 
 export interface AppNotification {
   id: string;
@@ -187,14 +191,34 @@ export interface AppNotification {
   title: string;
   message: string;
   timestamp: string;
+  group?: 'Today' | 'Earlier';
   isRead: boolean;
   actionRoute?: string;
   meta?: {
+    pnr?: string;
     flightCode?: string;
     tripId?: string;
     route?: string;
     priceDropPKR?: number;
   };
+}
+
+export type ReportReason =
+  | 'spam'
+  | 'fake_profile'
+  | 'safety_concern'
+  | 'offensive_content'
+  | 'scam_fraud'
+  | 'other';
+
+export type ReportTargetType = 'post' | 'profile' | 'trip';
+
+export interface FaqItem {
+  id: string;
+  category: 'payment' | 'booking' | 'kyc' | 'safety' | 'contact';
+  question: string;
+  answer: string;
+  tags: string[];
 }
 
 export type PaymentMethodId =

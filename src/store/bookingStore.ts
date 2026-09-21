@@ -640,6 +640,7 @@ export const useBookingStore = create<BookingStore>()(
         passengersData: state.passengersData,
         activePassengerIndex: state.activePassengerIndex,
         isPassengerSheetOpen: state.isPassengerSheetOpen,
+        isScanScreenOpen: state.isScanScreenOpen,
         isReviewScreenOpen: state.isReviewScreenOpen,
         focusedFieldKey: state.focusedFieldKey,
         selectedPaymentMethod: state.selectedPaymentMethod,

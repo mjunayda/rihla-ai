@@ -32,6 +32,7 @@ export interface PostCardProps {
   onBookmarkToggle?: (isBookmarked: boolean) => void;
   onBookTripClick?: () => void;
   onPostClick?: () => void;
+  onReportClick?: () => void;
   className?: string;
   id?: string;
 }
@@ -59,6 +60,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   onBookmarkToggle,
   onBookTripClick,
   onPostClick,
+  onReportClick,
   className = '',
   id,
 }) => {
@@ -112,7 +114,11 @@ export const PostCard: React.FC<PostCardProps> = ({
 
         <button
           type="button"
-          className="w-8 h-8 rounded-full flex items-center justify-center text-t3 hover:text-tx hover:bg-sb transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            onReportClick?.();
+          }}
+          className="w-8 h-8 rounded-full flex items-center justify-center text-t3 hover:text-tx hover:bg-sb transition-colors cursor-pointer"
           aria-label={copy.domain.postCard.moreOptionsAria}
         >
           <MoreHorizontal className="w-4 h-4" />

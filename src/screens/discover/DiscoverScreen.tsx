@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
 import { FilterChip } from '@/components/ui/FilterChip';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { MasonryTile } from '@/components/domain/MasonryTile';
@@ -38,6 +39,16 @@ export const DiscoverScreen: React.FC = () => {
     setSearchQuery,
     resetFilters,
   } = useDiscoverStore();
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 600ms skeleton shimmer on first mount per Requirement 4
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, []);
 
   const savedCount = Object.values(savedPinIds).filter(Boolean).length;
 
@@ -177,7 +188,26 @@ export const DiscoverScreen: React.FC = () => {
 
       {/* Main Masonry Grid or Empty State */}
       <div className="flex-1 px-4 py-3">
-        {filteredPins.length === 0 ? (
+        {isLoading ? (
+          <div className="columns-2 gap-3 space-y-3">
+            {[220, 170, 260, 200, 230, 190].map((h, idx) => (
+              <div
+                key={`disc-skel-${idx}`}
+                className="w-full rounded-[13px] bg-sf border border-ln p-2.5 flex flex-col justify-end gap-2 overflow-hidden break-inside-avoid"
+                style={{ height: `${h}px` }}
+              >
+                <Skeleton
+                  variant="rectangular"
+                  className="w-full h-full rounded-[10px]"
+                />
+                <div className="flex flex-col gap-1 pt-1">
+                  <Skeleton variant="text" width="80%" height={12} />
+                  <Skeleton variant="text" width="50%" height={10} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredPins.length === 0 ? (
           <div className="py-12 flex items-center justify-center">
             <EmptyState
               icon={<Compass className="w-8 h-8 text-ia" />}

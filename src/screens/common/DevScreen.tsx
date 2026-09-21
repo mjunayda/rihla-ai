@@ -4,6 +4,7 @@ import { copy } from '@/copy';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useBookingStore } from '@/store/bookingStore';
+import { useKycStore } from '@/store/useKycStore';
 import {
   Sun,
   Moon,
@@ -90,6 +91,11 @@ export const DevScreen: React.FC = () => {
     resetBooking,
     bookedTrip,
   } = useBookingStore();
+  const {
+    demoForceCaptureFailure,
+    setDemoForceCaptureFailure,
+    resetKyc,
+  } = useKycStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
 
   // Interactive states for domain components preview
@@ -453,6 +459,36 @@ export const DevScreen: React.FC = () => {
               {demoForceFailedIssuance ? 'FORCED ON' : 'OFF'}
             </span>
           </button>
+
+          {/* 3. Force KYC Capture Failure (SPEC §6 Flow B) */}
+          <button
+            id="force-kyc-failure-btn"
+            type="button"
+            onClick={() => setDemoForceCaptureFailure(!demoForceCaptureFailure)}
+            className={`w-full p-3 rounded-[14px] border flex items-center justify-between text-start transition-all cursor-pointer ${
+              demoForceCaptureFailure
+                ? 'bg-er/10 border-er text-tx'
+                : 'bg-sb border-ln text-t2 hover:border-ls'
+            }`}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12.5px] font-bold text-tx">
+                {copy.screens.dev.demoControls.forceKycFailure}
+              </span>
+              <span className="text-[11px] text-t3">
+                {copy.screens.dev.demoControls.forceKycFailureDesc}
+              </span>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-extrabold ${
+                demoForceCaptureFailure
+                  ? 'bg-er text-white shadow-sm'
+                  : 'bg-ln text-t3'
+              }`}
+            >
+              {demoForceCaptureFailure ? 'FORCED ON' : 'OFF'}
+            </span>
+          </button>
         </div>
 
         {/* Quick Jump Buttons */}
@@ -493,7 +529,7 @@ export const DevScreen: React.FC = () => {
               variant="secondary"
               size="sm"
               onClick={() => {
-                jumpToState('payment', { isPaymentSheetOpen: true });
+                jumpToState('payment');
                 navigate('/rihla');
               }}
               className="text-[11px] text-tx"
@@ -538,6 +574,63 @@ export const DevScreen: React.FC = () => {
               className="text-[11px] text-er border-er/40 hover:border-er"
             >
               {copy.screens.dev.demoControls.jumpFailure}
+            </Button>
+
+            {/* KYC Flow Jumps */}
+            <Button
+              id="jump-kyc-start-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                resetKyc();
+                navigate('/kyc');
+              }}
+              className="text-[11px] text-ia border-ia/40 hover:border-ia"
+            >
+              {copy.screens.dev.demoControls.jumpKyc}
+            </Button>
+
+            <Button
+              id="jump-kyc-failed-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setDemoForceCaptureFailure(true);
+                navigate('/kyc?step=failed');
+              }}
+              className="text-[11px] text-er border-er/30"
+            >
+              KYC: Capture Failed
+            </Button>
+
+            <Button
+              id="jump-kyc-liveness-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/kyc?step=liveness')}
+              className="text-[11px] text-aiq border-aiq/30"
+            >
+              KYC: Liveness Check
+            </Button>
+
+            <Button
+              id="jump-kyc-review-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/kyc?step=review')}
+              className="text-[11px] text-wn border-wn/30"
+            >
+              KYC: Review Extracted
+            </Button>
+
+            <Button
+              id="jump-kyc-approved-btn"
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/kyc?step=approved')}
+              className="text-[11px] text-ok border-ok/40"
+            >
+              KYC: Tier 2 Approved
             </Button>
           </div>
         </div>

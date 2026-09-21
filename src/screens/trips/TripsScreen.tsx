@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Bell, Calendar, ShieldCheck, Star, Sparkles } from 'lucide-react';
+import { Plus, Bell, Calendar, ShieldCheck, Star, Sparkles, Compass, RotateCcw } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
 import { Button } from '@/components/ui/Button';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Pill } from '@/components/ui/Pill';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { RouteRail } from '@/components/domain/RouteRail';
 import { SeatsIndicator } from '@/components/domain/SeatsIndicator';
 import { copy } from '@/copy';
@@ -16,7 +18,16 @@ export const TripsScreen: React.FC = () => {
   const { trips, getPendingRequestsCount } = useTripsStore();
   const pendingCount = getPendingRequestsCount();
 
+  const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<'all' | 'road' | 'flight'>('all');
+
+  // 600ms skeleton shimmer on first mount per Requirement 4
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredTrips = trips.filter((trip) => {
     if (activeFilter === 'road') {
@@ -103,116 +114,160 @@ export const TripsScreen: React.FC = () => {
 
       {/* Trips list */}
       <div className="flex-1 p-4 flex flex-col gap-4 overflow-y-auto">
-        {filteredTrips.map((trip) => {
-          const originNode = {
-            name: trip.origin,
-          };
-          const destNode = {
-            name: trip.destination,
-          };
-          // Show up to 2 intermediate stops on browse card for brevity
-          const stopsNodes = trip.routeStops
-            .filter((s) => s !== trip.origin && s !== trip.destination)
-            .slice(0, 2)
-            .map((stop) => ({ name: stop }));
-
-          return (
-            <div
-              key={trip.id}
-              id={`trip-card-${trip.id}`}
-              onClick={() => navigate(`/trips/${trip.id}`)}
-              className="bg-sf border border-ln rounded-[20px] p-4 flex flex-col gap-3.5 shadow-sm hover:border-ia/50 transition-all cursor-pointer group"
-            >
-              {/* Trip Header: Title & Dates */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex flex-col">
-                  <h3 className="text-[15.5px] font-bold text-tx group-hover:text-ia transition-colors leading-tight">
-                    {trip.title}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-[12px] font-mono text-t3 mt-1">
-                    <Calendar className="w-3.5 h-3.5 text-ia" />
-                    <span>{trip.dates}</span>
+        {isLoading ? (
+          <div className="flex flex-col gap-4">
+            {[1, 2].map((idx) => (
+              <div
+                key={`trip-skel-${idx}`}
+                className="bg-sf border border-ln rounded-[20px] p-4 flex flex-col gap-3.5 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 flex flex-col gap-2">
+                    <Skeleton variant="text" width="65%" height={16} />
+                    <Skeleton variant="text" width="35%" height={12} />
                   </div>
+                  <Skeleton variant="text" width={70} height={20} className="rounded-full" />
                 </div>
-
-                {trip.isFull ? (
-                  <Pill variant="neutral" className="text-[10px] font-bold">
-                    FULL
-                  </Pill>
-                ) : (
-                  <Pill variant="brand" className="text-[10px] font-bold">
-                    {trip.availableSeats} SEATS LEFT
-                  </Pill>
-                )}
+                <div className="py-2 flex flex-col gap-2">
+                  <Skeleton variant="text" width="50%" height={12} />
+                  <Skeleton variant="text" width="50%" height={12} />
+                </div>
+                <div className="border-t border-ln pt-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton variant="circular" width={32} height={32} />
+                    <Skeleton variant="text" width={80} height={12} />
+                  </div>
+                  <Skeleton variant="text" width={90} height={18} />
+                </div>
               </div>
+            ))}
+          </div>
+        ) : filteredTrips.length === 0 ? (
+          <div className="py-12 flex items-center justify-center">
+            <EmptyState
+              icon={<Compass className="w-8 h-8 text-ia" />}
+              heading={copy.screens.trips.emptyHeading}
+              body={copy.screens.trips.emptyBody}
+              cta={
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setActiveFilter('all')}
+                  className="min-w-[150px] flex items-center justify-center gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Show all trips</span>
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          filteredTrips.map((trip) => {
+            const originNode = {
+              name: trip.origin,
+            };
+            const destNode = {
+              name: trip.destination,
+            };
+            // Show up to 2 intermediate stops on browse card for brevity
+            const stopsNodes = trip.routeStops
+              .filter((s) => s !== trip.origin && s !== trip.destination)
+              .slice(0, 2)
+              .map((stop) => ({ name: stop }));
 
-              {/* RouteRail: Origin -> Stops -> Destination */}
-              <div className="py-1">
-                <RouteRail
-                  origin={originNode}
-                  destination={destNode}
-                  stops={stopsNodes}
-                />
-              </div>
-
-              {/* Divider */}
-              <div className="border-t border-ln" />
-
-              {/* Footer: Host Card & SeatsIndicator & Cost */}
-              <div className="flex items-center justify-between">
-                {/* Host Info */}
-                <div className="flex items-center gap-2">
-                  <Avatar
-                    initials={trip.host.initials}
-                    size="sm"
-                    gradientVariant={trip.host.gradientVariant}
-                  />
+            return (
+              <div
+                key={trip.id}
+                id={`trip-card-${trip.id}`}
+                onClick={() => navigate(`/trips/${trip.id}`)}
+                className="bg-sf border border-ln rounded-[20px] p-4 flex flex-col gap-3.5 shadow-sm hover:border-ia/50 transition-all cursor-pointer group"
+              >
+                {/* Trip Header: Title & Dates */}
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-col">
-                    <div className="flex items-center gap-1">
-                      <span className="text-[13px] font-bold text-tx">
-                        {trip.host.name}
-                      </span>
-                      {trip.host.verified && (
-                        <div
-                          className="w-3.5 h-3.5 rounded-full bg-ok-bg text-ok flex items-center justify-center"
-                          title="Verified Captain"
-                        >
-                          <ShieldCheck className="w-2.5 h-2.5" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] text-t3 font-mono">
-                      <div className="flex items-center text-wn">
-                        <Star className="w-2.5 h-2.5 fill-wn" />
-                        <span className="ms-0.5">{trip.host.rating.toFixed(2)}</span>
-                      </div>
-                      <span>·</span>
-                      <span>{trip.host.tripsCompleted} {copy.screens.trips.tripCompletedSuffix}</span>
+                    <h3 className="text-[15.5px] font-bold text-tx group-hover:text-ia transition-colors leading-tight">
+                      {trip.title}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-[12px] font-mono text-t3 mt-1">
+                      <Calendar className="w-3.5 h-3.5 text-ia" />
+                      <span>{trip.dates}</span>
                     </div>
                   </div>
+
+                  {trip.isFull ? (
+                    <Pill variant="neutral" className="text-[10px] font-bold">
+                      FULL
+                    </Pill>
+                  ) : (
+                    <Pill variant="brand" className="text-[10px] font-bold">
+                      {trip.availableSeats} SEATS LEFT
+                    </Pill>
+                  )}
                 </div>
 
-                {/* Per-Person Cost & Seats */}
-                <div className="flex flex-col items-end gap-1">
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-mono text-[16px] font-black text-ia tabular-nums">
-                      PKR {trip.perPersonCostPKR.toLocaleString()}
-                    </span>
-                  </div>
-                  <SeatsIndicator
-                    totalSeats={trip.totalSeats}
-                    filledSeats={trip.filledSeats}
-                    label={
-                      trip.isFull
-                        ? copy.screens.trips.fullWaitlistLabel
-                        : `${trip.availableSeats} ${copy.screens.trips.availableSeatsSuffix}`
-                    }
+                {/* RouteRail: Origin -> Stops -> Destination */}
+                <div className="py-1">
+                  <RouteRail
+                    origin={originNode}
+                    destination={destNode}
+                    stops={stopsNodes}
                   />
                 </div>
+
+                {/* Divider */}
+                <div className="border-t border-ln" />
+
+                {/* Card Footer: Host, Price, Seats */}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  {/* Host Info */}
+                  <div className="flex items-center gap-2">
+                    <Avatar
+                      initials={trip.host.initials}
+                      size="sm"
+                      gradientVariant={trip.host.gradientVariant}
+                    />
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[12.5px] font-bold text-tx leading-tight">
+                          {trip.host.name}
+                        </span>
+                        {trip.host.verified && (
+                          <ShieldCheck className="w-3 h-3 text-ok flex-shrink-0" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[10.5px] text-t3">
+                        <div className="flex items-center gap-0.5 text-wn">
+                          <Star className="w-3 h-3 fill-wn" />
+                          <span className="font-bold">{trip.host.rating}</span>
+                        </div>
+                        <span>·</span>
+                        <span>{trip.host.tripsCompleted} {copy.screens.trips.tripCompletedSuffix}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Per-Person Cost & Seats */}
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-mono text-[16px] font-black text-ia tabular-nums">
+                        PKR {trip.perPersonCostPKR.toLocaleString()}
+                      </span>
+                    </div>
+                    <SeatsIndicator
+                      totalSeats={trip.totalSeats}
+                      filledSeats={trip.filledSeats}
+                      label={
+                        trip.isFull
+                          ? copy.screens.trips.fullWaitlistLabel
+                          : `${trip.availableSeats} ${copy.screens.trips.availableSeatsSuffix}`
+                      }
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

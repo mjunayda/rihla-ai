@@ -11,6 +11,8 @@ import { copy } from '@/copy';
 import { useTripsStore } from '@/store/useTripsStore';
 import { useSessionStore } from '@/store/useSessionStore';
 import { JoinRequestSheet } from './JoinRequestSheet';
+import { ReportSheet } from '@/components/domain/ReportSheet';
+import { Toast } from '@/components/ui/Toast';
 import {
   ShieldCheck,
   Star,
@@ -23,6 +25,7 @@ import {
   Lock,
   ArrowRight,
   Sparkles,
+  MoreHorizontal,
 } from 'lucide-react';
 
 export const TripDetailScreen: React.FC = () => {
@@ -38,8 +41,10 @@ export const TripDetailScreen: React.FC = () => {
   const [totalCostInput, setTotalCostInput] = useState<number>(defaultTotal);
   const [sharingSeats, setSharingSeats] = useState<number>(trip?.totalSeats || 4);
 
-  // Interactive sheet state
+  // Interactive sheet states
   const [isJoinSheetOpen, setIsJoinSheetOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [showReportToast, setShowReportToast] = useState(false);
 
   if (!trip) {
     return (
@@ -87,6 +92,14 @@ export const TripDetailScreen: React.FC = () => {
         title={trip.title}
         subtitle={trip.dates}
         onBack={() => navigate('/trips')}
+        actions={[
+          {
+            id: 'trip-more',
+            icon: <MoreHorizontal className="w-4 h-4" />,
+            label: 'More options',
+            onClick: () => setIsReportOpen(true),
+          },
+        ]}
       />
 
       <div className="flex-1 p-4 flex flex-col gap-5 overflow-y-auto">
@@ -414,7 +427,7 @@ export const TripDetailScreen: React.FC = () => {
                 id="kyc-teaser-cta-btn"
                 variant="neutral"
                 size="md"
-                onClick={() => navigate('/profile')}
+                onClick={() => navigate('/kyc')}
                 className="w-full text-wn border-wn/30 hover:border-wn mt-1"
               >
                 {copy.screens.trips.detail.kycTeaserCta}
@@ -430,6 +443,26 @@ export const TripDetailScreen: React.FC = () => {
         isOpen={isJoinSheetOpen}
         onClose={() => setIsJoinSheetOpen(false)}
         trip={trip}
+      />
+
+      {/* Report Trip Sheet */}
+      <ReportSheet
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        targetType="trip"
+        targetTitle={`${trip.title} (${trip.origin} → ${trip.destination})`}
+        onSubmitReport={() => {
+          setShowReportToast(true);
+        }}
+      />
+
+      {/* Success Toast */}
+      <Toast
+        isOpen={showReportToast}
+        onClose={() => setShowReportToast(false)}
+        variant="success"
+        message={copy.domain.reportSheet.successToast}
+        description={copy.domain.reportSheet.successToastDesc}
       />
     </div>
   );

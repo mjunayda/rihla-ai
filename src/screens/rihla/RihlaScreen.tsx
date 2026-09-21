@@ -387,7 +387,7 @@ export const RihlaScreen: React.FC = () => {
 
       {/* Passenger Collection Sheet */}
       <PassengerSheet
-        isOpen={isPassengerSheetOpen}
+        isOpen={isPassengerSheetOpen || state === 'collecting_passengers'}
         onClose={() => setIsPassengerSheetOpen(false)}
         flight={selectedFlight}
       />
@@ -401,7 +401,7 @@ export const RihlaScreen: React.FC = () => {
 
       {/* Confirmation Review Screen */}
       <ConfirmationReviewScreen
-        isOpen={isReviewScreenOpen || state === 'awaiting_review'}
+        isOpen={isReviewScreenOpen || state === 'awaiting_review' || state === 'editing'}
         onClose={() => setIsReviewScreenOpen(false)}
       />
 

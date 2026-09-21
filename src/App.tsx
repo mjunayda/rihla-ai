@@ -32,7 +32,8 @@ import {
   EditProfileScreen,
   SettingsScreen,
 } from '@/screens/profile';
-import { DevScreen } from '@/screens/common';
+import { KycScreen } from '@/screens/kyc';
+import { DevScreen, NotificationsScreen, SupportScreen } from '@/screens/common';
 
 export const App: React.FC = () => {
   const { theme } = useThemeStore();
@@ -62,6 +63,9 @@ export const App: React.FC = () => {
         <Route path="/auth/notifications" element={<NotificationPrimerScreen />} />
         <Route path="/auth" element={<Navigate to="/auth/phone" replace />} />
         <Route path="/dev" element={<DevScreen />} />
+        <Route path="/kyc" element={<KycScreen />} />
+        <Route path="/notifications" element={<NotificationsScreen />} />
+        <Route path="/support" element={<SupportScreen />} />
 
         {/* Full-screen push views without bottom TabBar */}
         <Route path="/home/post/:postId" element={<PostDetailView />} />
