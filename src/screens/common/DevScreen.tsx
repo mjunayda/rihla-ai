@@ -21,6 +21,7 @@ import {
   MapPin,
   UserCheck,
   Layers,
+  Settings,
 } from 'lucide-react';
 import {
   Button,
@@ -34,6 +35,20 @@ import {
   Toggle,
   Segmented,
   Stepper,
+  AppBar,
+  TabBar,
+  FAB,
+  BottomSheet,
+  Modal,
+  Toast,
+  Skeleton,
+  ProgressBar,
+  EmptyState,
+  KVRow,
+  ChatBubble,
+  ThinkingDots,
+  ChatBar,
+  TabId,
 } from '@/components/ui';
 import {
   mockFlights,
@@ -50,7 +65,7 @@ export const DevScreen: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
 
-  // Interactive states for primitives preview
+  // Interactive states for primitives preview (Batch 1)
   const [selectedChips, setSelectedChips] = useState<string[]>(['direct', 'baggage']);
   const [otpValue, setOtpValue] = useState('123');
   const [toggleAlerts, setToggleAlerts] = useState(true);
@@ -59,6 +74,25 @@ export const DevScreen: React.FC = () => {
   const [stepperAdults, setStepperAdults] = useState(2);
   const [selectedCardId, setSelectedCardId] = useState<number>(2);
   const [inputValue, setInputValue] = useState('Muhammad Junaid');
+
+  // Interactive states for primitives preview (Batch 2)
+  const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [toastState, setToastState] = useState<{
+    isOpen: boolean;
+    message: string;
+    description?: string;
+    variant: 'neutral' | 'success' | 'warning' | 'error' | 'ai';
+  }>({
+    isOpen: false,
+    message: '',
+    variant: 'success',
+  });
+  const [fabListening, setFabListening] = useState(true);
+  const [chatBarListening, setChatBarListening] = useState(false);
+  const [chatInputValue, setChatInputValue] = useState('');
+  const [demoActiveTab, setDemoActiveTab] = useState<TabId>('rihla');
+  const [isKvFlagged, setIsKvFlagged] = useState(true);
 
   const toggleChip = (id: string) => {
     setSelectedChips((prev) =>
@@ -589,6 +623,479 @@ export const DevScreen: React.FC = () => {
         </Preview>
       </section>
 
+      {/* UI PRIMITIVES BATCH 2 (SPEC §5) */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-tx">{copy.primitives.batch2SectionTitle}</h2>
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-sb text-t2 font-semibold">
+              SPEC §5 Batch 2
+            </span>
+          </div>
+          <p className="text-xs text-t3">{copy.primitives.batch2SectionSubtitle}</p>
+        </div>
+
+        {/* Interactive Overlays Controller Card */}
+        <div className="bg-sf border border-ln rounded-[18px] p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-tx uppercase tracking-wider">
+              Interactive Overlay Controls
+            </h3>
+            <span className="font-mono text-[10.5px] text-ia font-semibold">Acceptance Tests</span>
+          </div>
+          <p className="text-xs text-t2">
+            Tap the buttons below to open and dismiss the live components on the screen.
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <Button
+              id="dev-open-sheet-btn"
+              variant="primary"
+              size="md"
+              onClick={() => setIsBottomSheetOpen(true)}
+              leftIcon={<Layers className="w-4 h-4" />}
+            >
+              {copy.primitives.bottomSheet.trigger}
+            </Button>
+            <Button
+              id="dev-open-modal-btn"
+              variant="secondary"
+              size="md"
+              onClick={() => setIsModalOpen(true)}
+              leftIcon={<AlertTriangle className="w-4 h-4" />}
+            >
+              {copy.primitives.modal.trigger}
+            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                id="dev-trigger-toast-success-btn"
+                variant="neutral"
+                size="md"
+                onClick={() =>
+                  setToastState({
+                    isOpen: true,
+                    message: copy.primitives.toast.successMsg,
+                    description: copy.primitives.toast.successDesc,
+                    variant: 'success',
+                  })
+                }
+              >
+                {copy.primitives.toast.triggerSuccess}
+              </Button>
+              <Button
+                id="dev-trigger-toast-warning-btn"
+                variant="neutral"
+                size="md"
+                onClick={() =>
+                  setToastState({
+                    isOpen: true,
+                    message: copy.primitives.toast.warningMsg,
+                    description: copy.primitives.toast.warningDesc,
+                    variant: 'warning',
+                  })
+                }
+              >
+                {copy.primitives.toast.triggerWarning}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* 1. APP BAR */}
+        <Preview
+          title={copy.primitives.appBar.title}
+          subtitle="Back circle 32px · Title 16/800 · Actions w/ notification dot"
+        >
+          <div className="flex flex-col gap-3">
+            <AppBar
+              title={copy.primitives.appBar.sampleTitle}
+              subtitle={copy.primitives.appBar.sampleSubtitle}
+              onBack={() => {}}
+              actions={[
+                {
+                  id: 'bell',
+                  icon: <Bell className="w-4 h-4" />,
+                  label: copy.primitives.appBar.notificationsLabel,
+                  hasNotification: true,
+                  onClick: () => {},
+                },
+                {
+                  id: 'settings',
+                  icon: <Settings className="w-4 h-4" />,
+                  label: copy.primitives.appBar.settingsLabel,
+                  hasNotification: false,
+                  onClick: () => {},
+                },
+              ]}
+            />
+            <AppBar
+              title="Identity Verification"
+              showBack={true}
+              onBack={() => {}}
+            />
+          </div>
+        </Preview>
+
+        {/* 2. TAB BAR */}
+        <Preview
+          title={copy.primitives.tabBar.title}
+          subtitle={copy.primitives.tabBar.subtitle}
+        >
+          <div className="flex flex-col gap-2">
+            <TabBar
+              activeTab={demoActiveTab}
+              onTabChange={(id) => setDemoActiveTab(id)}
+            />
+            <div className="text-center">
+              <span className="text-[11px] font-mono text-t3">
+                Selected tab:{' '}
+                <strong className="text-ia uppercase">{demoActiveTab}</strong>
+              </span>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 3. FAB */}
+        <Preview
+          title={copy.primitives.fab.title}
+          subtitle="54px circle · --grad fill · Listening variant w/ 2 cyan pulse rings"
+        >
+          <div className="flex flex-col gap-3 items-center">
+            <div className="flex items-center justify-around w-full py-4">
+              <div className="flex flex-col items-center gap-2">
+                <FAB />
+                <span className="text-[11px] font-semibold text-t2">
+                  {copy.primitives.fab.defaultLabel}
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <FAB listening={fabListening} />
+                <span className="text-[11px] font-semibold text-t2">
+                  {copy.primitives.fab.listeningLabel}
+                </span>
+              </div>
+            </div>
+            <Button
+              variant="neutral"
+              size="sm"
+              onClick={() => setFabListening(!fabListening)}
+            >
+              {copy.primitives.fab.toggleListening} ({fabListening ? 'Active' : 'Off'})
+            </Button>
+          </div>
+        </Preview>
+
+        {/* 4. BOTTOM SHEET (INLINE PREVIEW) */}
+        <Preview
+          title={copy.primitives.bottomSheet.title}
+          subtitle="r24 top · 34×4 grab handle · Scrim + 3px blur · Closes on scrim tap"
+        >
+          <div className="flex flex-col gap-3">
+            {/* Inline mockup showing top radius & grab handle */}
+            <div className="bg-sf border border-ln rounded-t-[24px] pt-3 pb-4 px-4 flex flex-col gap-2">
+              <div className="w-[34px] h-[4px] rounded-full bg-ls mx-auto mb-1" />
+              <div className="flex items-center justify-between border-b border-ln pb-2">
+                <h4 className="text-[16px] font-extrabold text-tx">
+                  {copy.primitives.bottomSheet.sheetTitle}
+                </h4>
+                <Pill variant="ai">LIVE PREVIEW</Pill>
+              </div>
+              <p className="text-[13px] text-t2 leading-relaxed">
+                {copy.primitives.bottomSheet.sheetBody}
+              </p>
+              <div className="pt-2">
+                <Button variant="primary" size="md" fullWidth onClick={() => setIsBottomSheetOpen(true)}>
+                  {copy.primitives.bottomSheet.trigger}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 5. MODAL (INLINE PREVIEW) */}
+        <Preview
+          title={copy.primitives.modal.title}
+          subtitle="r20 centered · Backdrop 50% · 1px --ln border"
+        >
+          <div className="flex flex-col gap-3">
+            {/* Inline mockup showing r20 container */}
+            <div className="bg-sf border border-ln rounded-[20px] p-4 flex flex-col gap-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h4 className="text-[18px] font-extrabold text-tx">
+                    {copy.primitives.modal.modalTitle}
+                  </h4>
+                  <p className="text-[13px] text-t2 mt-1">
+                    {copy.primitives.modal.modalDesc}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-ln">
+                <Button variant="ghost" size="sm">
+                  {copy.primitives.modal.cancel}
+                </Button>
+                <Button variant="danger" size="sm">
+                  {copy.primitives.modal.confirm}
+                </Button>
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              onClick={() => setIsModalOpen(true)}
+            >
+              {copy.primitives.modal.trigger}
+            </Button>
+          </div>
+        </Preview>
+
+        {/* 6. TOAST (INLINE PREVIEWS) */}
+        <Preview
+          title={copy.primitives.toast.title}
+          subtitle="--rs surface · --ln border · r14 · Top-anchored · 3s auto-dismiss"
+        >
+          <div className="flex flex-col gap-2.5">
+            {/* Static mockup toasts */}
+            <div className="bg-rs border border-ln rounded-[14px] p-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Check className="w-5 h-5 text-ok flex-shrink-0" />
+                <div>
+                  <p className="text-[13.5px] font-bold text-tx leading-tight">
+                    {copy.primitives.toast.successMsg}
+                  </p>
+                  <p className="text-[11.5px] text-t2 mt-0.5">
+                    {copy.primitives.toast.successDesc}
+                  </p>
+                </div>
+              </div>
+              <Pill variant="success">SUCCESS</Pill>
+            </div>
+
+            <div className="bg-rs border border-ln rounded-[14px] p-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="w-5 h-5 text-wn flex-shrink-0" />
+                <div>
+                  <p className="text-[13.5px] font-bold text-tx leading-tight">
+                    {copy.primitives.toast.warningMsg}
+                  </p>
+                  <p className="text-[11.5px] text-t2 mt-0.5">
+                    {copy.primitives.toast.warningDesc}
+                  </p>
+                </div>
+              </div>
+              <Pill variant="warning">WARNING</Pill>
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <Button
+                variant="neutral"
+                size="sm"
+                className="flex-1"
+                onClick={() =>
+                  setToastState({
+                    isOpen: true,
+                    message: copy.primitives.toast.successMsg,
+                    description: copy.primitives.toast.successDesc,
+                    variant: 'success',
+                  })
+                }
+              >
+                {copy.primitives.toast.triggerSuccess}
+              </Button>
+              <Button
+                variant="neutral"
+                size="sm"
+                className="flex-1"
+                onClick={() =>
+                  setToastState({
+                    isOpen: true,
+                    message: copy.primitives.toast.warningMsg,
+                    description: copy.primitives.toast.warningDesc,
+                    variant: 'warning',
+                  })
+                }
+              >
+                {copy.primitives.toast.triggerWarning}
+              </Button>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 7. SKELETON */}
+        <Preview
+          title={copy.primitives.skeleton.title}
+          subtitle="Shimmer sweep 1.4s (--sb → --ln → --sb)"
+        >
+          <div className="flex flex-col gap-3">
+            {/* Card placeholder */}
+            <div className="p-3 bg-sf border border-ln rounded-[18px] flex flex-col gap-2.5">
+              <div className="flex items-center gap-3">
+                <Skeleton variant="circular" width={40} height={40} />
+                <div className="flex-1 flex flex-col gap-1.5">
+                  <Skeleton variant="text" width="60%" height={14} />
+                  <Skeleton variant="text" width="40%" height={11} />
+                </div>
+              </div>
+              <Skeleton variant="rectangular" height={52} />
+              <div className="flex justify-between items-center pt-1">
+                <Skeleton variant="text" width="30%" height={12} />
+                <Skeleton variant="rectangular" width={80} height={28} />
+              </div>
+            </div>
+
+            {/* Simple text lines */}
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-semibold text-t3 uppercase">
+                {copy.primitives.skeleton.textLabel}
+              </span>
+              <Skeleton variant="text" height={16} />
+              <Skeleton variant="text" width="85%" height={16} />
+              <Skeleton variant="text" width="55%" height={16} />
+            </div>
+          </div>
+        </Preview>
+
+        {/* 8. PROGRESS BAR */}
+        <Preview
+          title={copy.primitives.progressBar.title}
+          subtitle="4px track --ln · --grad fill · Tabular mono numbers"
+        >
+          <div className="flex flex-col gap-3">
+            <ProgressBar
+              value={40}
+              label={copy.primitives.progressBar.kycLabel}
+              showValue
+            />
+            <ProgressBar
+              value={75}
+              label={copy.primitives.progressBar.syncLabel}
+              showValue
+            />
+            <ProgressBar value={100} showValue label="Booking Confirmation Complete" />
+          </div>
+        </Preview>
+
+        {/* 9. EMPTY STATE */}
+        <Preview
+          title={copy.primitives.emptyState.title}
+          subtitle="74px icon tile r26 · Headline 18/800 · Body 14px · CTA button"
+        >
+          <EmptyState
+            heading={copy.primitives.emptyState.heading}
+            body={copy.primitives.emptyState.body}
+            cta={
+              <Button variant="primary" size="md" leftIcon={<Sparkles className="w-4 h-4" />}>
+                {copy.primitives.emptyState.cta}
+              </Button>
+            }
+          />
+        </Preview>
+
+        {/* 10. KV ROW */}
+        <Preview
+          title={copy.primitives.kvRow.title}
+          subtitle="--sb r9 · Key 11/600 uppercase --t3 · Mono 13/500 value · Flagged warning tint + Check pill"
+        >
+          <div className="flex flex-col gap-2">
+            <KVRow
+              label={copy.primitives.kvRow.docType}
+              value={copy.primitives.kvRow.docTypeValue}
+            />
+            <KVRow
+              label={copy.primitives.kvRow.docNumber}
+              value={copy.primitives.kvRow.docNumberValue}
+            />
+            <KVRow
+              label={copy.primitives.kvRow.expiryDate}
+              value={copy.primitives.kvRow.expiryDateValue}
+              flagged={isKvFlagged}
+              flagLabel={copy.primitives.kvRow.flagLabel}
+              onFlagClick={() => setIsKvFlagged(!isKvFlagged)}
+            />
+            <div className="pt-1 flex justify-end">
+              <Button
+                variant="neutral"
+                size="sm"
+                onClick={() => setIsKvFlagged(!isKvFlagged)}
+              >
+                Toggle Flagged State ({isKvFlagged ? 'Flagged' : 'Normal'})
+              </Button>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 11. CHAT BUBBLE */}
+        <Preview
+          title={copy.primitives.chatBubble.title}
+          subtitle="User: --grad, white, r18-18-6-18, max-w 80% · AI: --sb, r18-18-18-6"
+        >
+          <div className="flex flex-col gap-3 py-1">
+            <ChatBubble
+              role="user"
+              content={copy.primitives.chatBubble.userSample}
+              timestamp={copy.primitives.chatBubble.userTime}
+            />
+            <ChatBubble
+              role="agent"
+              content={copy.primitives.chatBubble.agentSample}
+              timestamp={copy.primitives.chatBubble.agentTime}
+            />
+          </div>
+        </Preview>
+
+        {/* 12. THINKING DOTS */}
+        <Preview
+          title={copy.primitives.thinkingDots.title}
+          subtitle="3 dots bobbing 1.2s stagger (violet → indigo → cyan)"
+        >
+          <div className="flex flex-col gap-3 items-center py-2">
+            <div className="flex items-center gap-3">
+              <ThinkingDots size="md" />
+              <span className="text-[13px] font-medium text-t2">
+                {copy.primitives.thinkingDots.label}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ThinkingDots size="sm" />
+              <span className="text-[11.5px] font-medium text-t3">
+                Inline small indicator
+              </span>
+            </div>
+          </div>
+        </Preview>
+
+        {/* 13. CHAT BAR */}
+        <Preview
+          title={copy.primitives.chatBar.title}
+          subtitle="r26 pill: input + attach + 34px gradient send circle · Waveform bars in listening mode"
+        >
+          <div className="flex flex-col gap-3">
+            <ChatBar
+              value={chatInputValue}
+              onChange={(e) => setChatInputValue(e.target.value)}
+              listening={chatBarListening}
+              onToggleListening={() => setChatBarListening(!chatBarListening)}
+              onSend={() => setChatInputValue('')}
+              placeholder={copy.primitives.chatBar.placeholder}
+            />
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] text-t3">
+                {chatBarListening
+                  ? copy.primitives.chatBar.listeningNote
+                  : copy.primitives.chatBar.idleNote}
+              </span>
+              <Button
+                variant="neutral"
+                size="sm"
+                onClick={() => setChatBarListening(!chatBarListening)}
+              >
+                {copy.primitives.chatBar.toggleListening}
+              </Button>
+            </div>
+          </div>
+        </Preview>
+      </section>
+
       {/* MOCK DATA VERIFICATION SECTION (SPEC §7) */}
       <section className="bg-sf border border-ln rounded-[18px] p-4 flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -1114,6 +1621,79 @@ export const DevScreen: React.FC = () => {
       <footer className="text-center text-[11px] text-t3 border-t border-ln pt-4">
         {copy.screens.dev.viewportNotice}
       </footer>
+
+      {/* Live Interactive Overlays for Acceptance Testing */}
+      <BottomSheet
+        isOpen={isBottomSheetOpen}
+        onClose={() => setIsBottomSheetOpen(false)}
+        title={copy.primitives.bottomSheet.sheetTitle}
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-[14px] text-t2 leading-relaxed">
+            {copy.primitives.bottomSheet.sheetBody}
+          </p>
+          <div className="p-3 bg-sb rounded-[14px] border border-ln flex flex-col gap-2">
+            <span className="text-[11px] font-bold text-t3 uppercase">Baggage Details</span>
+            <span className="font-mono text-[13px] text-tx">2× 23kg Checked Baggage · 1× 7kg Cabin</span>
+          </div>
+          <Button
+            id="dev-sheet-close-cta"
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={() => setIsBottomSheetOpen(false)}
+          >
+            {copy.primitives.bottomSheet.close}
+          </Button>
+        </div>
+      </BottomSheet>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={copy.primitives.modal.modalTitle}
+        description={copy.primitives.modal.modalDesc}
+        actions={
+          <>
+            <Button
+              id="dev-modal-cancel-btn"
+              variant="ghost"
+              size="md"
+              onClick={() => setIsModalOpen(false)}
+            >
+              {copy.primitives.modal.cancel}
+            </Button>
+            <Button
+              id="dev-modal-confirm-btn"
+              variant="danger"
+              size="md"
+              onClick={() => {
+                setIsModalOpen(false);
+                setToastState({
+                  isOpen: true,
+                  message: 'Booking reservation was cancelled.',
+                  variant: 'neutral',
+                });
+              }}
+            >
+              {copy.primitives.modal.confirm}
+            </Button>
+          </>
+        }
+      >
+        <div className="p-3 rounded-[12px] bg-wn-bg border border-wn text-wn text-xs">
+          Airline policies require all cancellations to be submitted at least 24 hours prior to scheduled departure.
+        </div>
+      </Modal>
+
+      <Toast
+        isOpen={toastState.isOpen}
+        onClose={() => setToastState((prev) => ({ ...prev, isOpen: false }))}
+        message={toastState.message}
+        description={toastState.description}
+        variant={toastState.variant}
+        durationMs={3000}
+      />
     </div>
   );
 };

@@ -36,6 +36,12 @@
   /* Effects */
   --shadow-brand: 0 6px 18px -6px rgba(136,59,249,.55);
   --ring: 0 0 0 3px rgba(147,111,255,.22);
+  --cyan-ring: rgba(3, 247, 236, 0.4);
+  --dim-backdrop: rgba(11, 10, 22, 0.55);
+  /* Thinking dots */
+  --dot-violet: #883BF9;
+  --dot-indigo: #512DF9;
+  --dot-cyan: #03F7EC;
 }
 .dark {
   --bg:#0B0A16; --sf:#16142A; --rs:#24223A; --sb:#1E1B33;
@@ -43,4 +49,9 @@
   --ln:#2A2743; --ls:#3A3750;
   --ia:#AC9AFF; --aiq:#39E2D8; --soc:#F865F7;
   --wn:#E49A22; --er:#FF7D89;
+  --cyan-ring: rgba(57, 226, 216, 0.45);
+  --dim-backdrop: rgba(0, 0, 0, 0.72);
+  --dot-violet: #AC9AFF;
+  --dot-indigo: #883BF9;
+  --dot-cyan: #39E2D8;
 }

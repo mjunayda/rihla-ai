@@ -31,9 +31,171 @@
   --background-image-grad-indigo-fuchsia: var(--grad-indigo-fuchsia);
   --background-image-grad-cyan-azure: var(--grad-cyan-azure);
 
+  --color-dim-backdrop: var(--dim-backdrop);
+  --color-cyan-ring: var(--cyan-ring);
+  --color-dot-violet: var(--dot-violet);
+  --color-dot-indigo: var(--dot-indigo);
+  --color-dot-cyan: var(--dot-cyan);
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --font-tajawal: 'Tajawal', sans-serif;
+}
+
+/* Animations with prefers-reduced-motion compliance */
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes dot-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cyan-pulse-ring-1 {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.4);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes cyan-pulse-ring-2 {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0.1;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes sound-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, var(--sb) 0%, var(--ln) 50%, var(--sb) 100%);
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.4s infinite ease-in-out;
+}
+
+.animate-dot-1 {
+  animation: dot-bob 1.2s infinite ease-in-out;
+}
+.animate-dot-2 {
+  animation: dot-bob 1.2s infinite ease-in-out 0.2s;
+}
+.animate-dot-3 {
+  animation: dot-bob 1.2s infinite ease-in-out 0.4s;
+}
+
+.animate-pulse-ring-1 {
+  animation: cyan-pulse-ring-1 2.2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-pulse-ring-2 {
+  animation: cyan-pulse-ring-2 2.2s infinite cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s;
+}
+
+.animate-waveform-1 {
+  animation: sound-wave 0.8s infinite ease-in-out 0.05s;
+}
+.animate-waveform-2 {
+  animation: sound-wave 0.8s infinite ease-in-out 0.2s;
+}
+.animate-waveform-3 {
+  animation: sound-wave 0.8s infinite ease-in-out 0.35s;
+}
+.animate-waveform-4 {
+  animation: sound-wave 0.8s infinite ease-in-out 0.12s;
+}
+
+.animate-sheet-up {
+  animation: slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-pop {
+  animation: modal-scale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-toast-drop {
+  animation: toast-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer,
+  .animate-dot-1,
+  .animate-dot-2,
+  .animate-dot-3,
+  .animate-pulse-ring-1,
+  .animate-pulse-ring-2,
+  .animate-waveform-1,
+  .animate-waveform-2,
+  .animate-waveform-3,
+  .animate-waveform-4,
+  .animate-sheet-up,
+  .animate-modal-pop,
+  .animate-toast-drop {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 html {
