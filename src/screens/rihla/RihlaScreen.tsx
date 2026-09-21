@@ -7,8 +7,10 @@ import {
   Mic,
   PlaneTakeoff,
   ChevronRight,
+  RefreshCw,
 } from 'lucide-react';
 import { AppBar } from '@/components/ui/AppBar';
+import { Button } from '@/components/ui/Button';
 import { ChatBubble } from '@/components/ui/ChatBubble';
 import { ChatBar } from '@/components/ui/ChatBar';
 import { ThinkingDots } from '@/components/ui/ThinkingDots';
@@ -21,7 +23,9 @@ import { VoiceModeOverlay } from './VoiceModeOverlay';
 import { AllFlightsSheet } from './AllFlightsSheet';
 import { FiltersSheet } from './FiltersSheet';
 import { FareDetailView } from './FareDetailView';
-import { PassengerSheetPlaceholder } from './PassengerSheetPlaceholder';
+import { PassengerSheet } from './PassengerSheet';
+import { DocumentScanScreen } from './DocumentScanScreen';
+import { ConfirmationReviewScreen } from './ConfirmationReviewScreen';
 import {
   FlightFilters,
   defaultFlightFilters,
@@ -44,6 +48,11 @@ export const RihlaScreen: React.FC = () => {
     setIsVoiceOpen,
     isPassengerSheetOpen,
     setIsPassengerSheetOpen,
+    isScanScreenOpen,
+    setIsScanScreenOpen,
+    isReviewScreenOpen,
+    setIsReviewScreenOpen,
+    activePassengerIndex,
     isAllFlightsOpen,
     setIsAllFlightsOpen,
     isFiltersOpen,
@@ -361,12 +370,69 @@ export const RihlaScreen: React.FC = () => {
         />
       )}
 
-      {/* Passenger Collection Sheet Placeholder */}
-      <PassengerSheetPlaceholder
+      {/* Passenger Collection Sheet */}
+      <PassengerSheet
         isOpen={isPassengerSheetOpen}
         onClose={() => setIsPassengerSheetOpen(false)}
         flight={selectedFlight}
       />
+
+      {/* Document Scan Screen */}
+      <DocumentScanScreen
+        isOpen={isScanScreenOpen}
+        onClose={() => setIsScanScreenOpen(false)}
+        paxIndex={activePassengerIndex}
+      />
+
+      {/* Confirmation Review Screen */}
+      <ConfirmationReviewScreen
+        isOpen={isReviewScreenOpen || state === 'awaiting_review'}
+        onClose={() => setIsReviewScreenOpen(false)}
+      />
+
+      {/* Repricing Modal / Interstitial */}
+      {state === 'repricing' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-dim-backdrop backdrop-blur-sm flex items-center justify-center p-5 select-none animate-modal-pop"
+        >
+          <div className="w-full max-w-[340px] rounded-[20px] bg-sf border border-ln p-5 flex flex-col items-center text-center gap-3.5 shadow-2xl">
+            <div className="w-12 h-12 rounded-full bg-aiq/15 border border-aiq/30 flex items-center justify-center text-aiq">
+              <RefreshCw className="w-6 h-6 animate-spin text-aiq" />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-[16px] font-extrabold text-tx">
+                Re-checking Price with Airline…
+              </span>
+              <span className="text-[12px] text-t3 leading-relaxed">
+                Confirming live seat inventory across airline GDS for 2 passengers.
+              </span>
+            </div>
+
+            {selectedFlight && (
+              <div className="w-full p-2.5 rounded-[12px] bg-sb border border-ln flex items-center justify-between">
+                <span className="text-[12px] text-t2 font-semibold">Locked Fare:</span>
+                <span className="font-mono text-[14px] font-bold text-ok tabular-nums">
+                  PKR {selectedFlight.totalPricePKR.toLocaleString()}
+                </span>
+              </div>
+            )}
+
+            <div className="w-full pt-1">
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => setIsReviewScreenOpen(true)}
+                className="w-full"
+              >
+                Back to Review
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

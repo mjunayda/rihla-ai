@@ -143,6 +143,33 @@ export interface SavedTraveller {
   };
 }
 
+export type PassengerFieldKey =
+  | 'givenNames'
+  | 'surname'
+  | 'dateOfBirth'
+  | 'nationality'
+  | 'documentType'
+  | 'documentNumber'
+  | 'expiryDate'
+  | 'contactPhone'
+  | 'contactEmail';
+
+export interface PassengerData {
+  id: string;
+  paxIndex: number;
+  type: 'adult';
+  givenNames: string;
+  surname: string;
+  dateOfBirth: string;
+  nationality: string;
+  documentType: 'Passport' | 'CNIC';
+  documentNumber: string;
+  expiryDate: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  lowConfidenceFields: Partial<Record<PassengerFieldKey, boolean>>;
+}
+
 export type NotificationType = 'booking_reminder' | 'join_request' | 'fare_drop';
 
 export interface AppNotification {

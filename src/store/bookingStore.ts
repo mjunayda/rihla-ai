@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Flight } from '@/types';
+import { Flight, PassengerData, PassengerFieldKey, SavedTraveller } from '@/types';
 
 /**
  * EXACT state machine per SPEC §7:
@@ -30,6 +30,37 @@ export interface ChatMessage {
   flightsShown?: boolean;
 }
 
+export const createInitialPassengers = (): PassengerData[] => [
+  {
+    id: 'pax-1',
+    paxIndex: 0,
+    type: 'adult',
+    givenNames: '',
+    surname: '',
+    dateOfBirth: '',
+    nationality: 'PAKISTAN (PAK)',
+    documentType: 'Passport',
+    documentNumber: '',
+    expiryDate: '',
+    contactPhone: '+92 300 8472910',
+    contactEmail: 'junaid.asghar@rihla.ai',
+    lowConfidenceFields: {},
+  },
+  {
+    id: 'pax-2',
+    paxIndex: 1,
+    type: 'adult',
+    givenNames: '',
+    surname: '',
+    dateOfBirth: '',
+    nationality: 'PAKISTAN (PAK)',
+    documentType: 'Passport',
+    documentNumber: '',
+    expiryDate: '',
+    lowConfidenceFields: {},
+  },
+];
+
 export interface BookingIntentData {
   state: BookingState;
   query: string;
@@ -48,10 +79,15 @@ export interface BookingIntentData {
   isSearching: boolean;
   isVoiceOpen: boolean;
   isPassengerSheetOpen: boolean;
+  isScanScreenOpen: boolean;
+  isReviewScreenOpen: boolean;
   isAllFlightsOpen: boolean;
   isFiltersOpen: boolean;
   activeFareDetailFlight: Flight | null;
   pnr: string;
+  passengersData: PassengerData[];
+  activePassengerIndex: number;
+  focusedFieldKey: PassengerFieldKey | null;
 }
 
 export interface BookingStore extends BookingIntentData {
@@ -73,9 +109,19 @@ export interface BookingStore extends BookingIntentData {
   setIsSearching: (searching: boolean) => void;
   setIsVoiceOpen: (open: boolean) => void;
   setIsPassengerSheetOpen: (open: boolean) => void;
+  setIsScanScreenOpen: (open: boolean) => void;
+  setIsReviewScreenOpen: (open: boolean) => void;
   setIsAllFlightsOpen: (open: boolean) => void;
   setIsFiltersOpen: (open: boolean) => void;
   setActiveFareDetailFlight: (flight: Flight | null) => void;
+  setActivePassengerIndex: (index: number) => void;
+  setFocusedFieldKey: (key: PassengerFieldKey | null) => void;
+  updatePassengerField: (paxIndex: number, field: PassengerFieldKey, value: string) => void;
+  applySavedTraveller: (paxIndex: number, traveller: SavedTraveller) => void;
+  applyScannedDocument: (paxIndex: number, docData: Partial<PassengerData>) => void;
+  openReviewScreen: () => void;
+  editPassengerFieldFromReview: (paxIndex: number, field: PassengerFieldKey) => void;
+  confirmReviewAndReprice: () => void;
   resetBooking: () => void;
 }
 
@@ -107,10 +153,15 @@ const initialBookingData: BookingIntentData = {
   isSearching: false,
   isVoiceOpen: false,
   isPassengerSheetOpen: false,
+  isScanScreenOpen: false,
+  isReviewScreenOpen: false,
   isAllFlightsOpen: false,
   isFiltersOpen: false,
   activeFareDetailFlight: null,
   pnr: 'SKY7Q2',
+  passengersData: createInitialPassengers(),
+  activePassengerIndex: 0,
+  focusedFieldKey: null,
 };
 
 export const useBookingStore = create<BookingStore>()(
@@ -182,11 +233,14 @@ export const useBookingStore = create<BookingStore>()(
         set({
           selectedFlightId: flight.id,
           selectedFlight: flight,
-          state: 'selected',
+          state: 'collecting_passengers',
           isPassengerSheetOpen: true,
+          isReviewScreenOpen: false,
+          isScanScreenOpen: false,
           isAllFlightsOpen: false,
           isFiltersOpen: false,
           activeFareDetailFlight: null,
+          activePassengerIndex: 0,
         }),
 
       setIsThinking: (isThinking: boolean) => set({ isThinking }),
@@ -198,6 +252,12 @@ export const useBookingStore = create<BookingStore>()(
       setIsPassengerSheetOpen: (isPassengerSheetOpen: boolean) =>
         set({ isPassengerSheetOpen }),
 
+      setIsScanScreenOpen: (isScanScreenOpen: boolean) =>
+        set({ isScanScreenOpen }),
+
+      setIsReviewScreenOpen: (isReviewScreenOpen: boolean) =>
+        set({ isReviewScreenOpen }),
+
       setIsAllFlightsOpen: (isAllFlightsOpen: boolean) => set({ isAllFlightsOpen }),
 
       setIsFiltersOpen: (isFiltersOpen: boolean) => set({ isFiltersOpen }),
@@ -205,9 +265,155 @@ export const useBookingStore = create<BookingStore>()(
       setActiveFareDetailFlight: (activeFareDetailFlight: Flight | null) =>
         set({ activeFareDetailFlight }),
 
+      setActivePassengerIndex: (activePassengerIndex: number) =>
+        set({ activePassengerIndex }),
+
+      setFocusedFieldKey: (focusedFieldKey: PassengerFieldKey | null) =>
+        set({ focusedFieldKey }),
+
+      updatePassengerField: (paxIndex: number, field: PassengerFieldKey, value: string) => {
+        set((prev) => {
+          const existingPax = prev.passengersData[paxIndex];
+          if (!existingPax) return prev;
+          const targetPax: PassengerData = {
+            ...existingPax,
+            lowConfidenceFields: { ...existingPax.lowConfidenceFields },
+          };
+
+          // Demo shortcut: typing "0000" in document-number marks ALL fields low-confidence
+          if (field === 'documentNumber' && value.includes('0000')) {
+            targetPax.documentNumber = value;
+            targetPax.lowConfidenceFields = {
+              givenNames: true,
+              surname: true,
+              dateOfBirth: true,
+              nationality: true,
+              documentType: true,
+              documentNumber: true,
+              expiryDate: true,
+              contactPhone: true,
+              contactEmail: true,
+            };
+          } else {
+            // Normal update: set value
+            if (field === 'documentType') {
+              targetPax.documentType = value as 'Passport' | 'CNIC';
+            } else if (field === 'contactPhone') {
+              targetPax.contactPhone = value;
+            } else if (field === 'contactEmail') {
+              targetPax.contactEmail = value;
+            } else {
+              targetPax[field] = value;
+            }
+
+            // Manual edit clears that field's low-confidence flag
+            delete targetPax.lowConfidenceFields[field];
+          }
+
+          const updatedPassengers = [...prev.passengersData];
+          updatedPassengers[paxIndex] = targetPax;
+          return {
+            passengersData: updatedPassengers,
+          };
+        });
+      },
+
+      applySavedTraveller: (paxIndex: number, traveller: SavedTraveller) => {
+        set((prev) => {
+          const existingPax = prev.passengersData[paxIndex];
+          if (!existingPax) return prev;
+          const targetPax: PassengerData = {
+            ...existingPax,
+            surname: traveller.surname,
+            givenNames: traveller.givenNames,
+            dateOfBirth: traveller.dateOfBirth,
+            nationality: traveller.nationality,
+            documentType: traveller.documentType,
+            documentNumber: traveller.documentNumber,
+            expiryDate: traveller.expiryDate,
+            lowConfidenceFields: {},
+          };
+
+          // Pre-fills: expiry arrives flagged low-confidence
+          const lowFlags: Partial<Record<PassengerFieldKey, boolean>> = {};
+          if (
+            traveller.fieldConfidence?.expiryDate === 'low' ||
+            traveller.id === 'trav-001' ||
+            traveller.givenNames.includes('JUNAID')
+          ) {
+            lowFlags.expiryDate = true;
+          }
+          if (traveller.fieldConfidence?.surname === 'low') lowFlags.surname = true;
+          if (traveller.fieldConfidence?.givenNames === 'low') lowFlags.givenNames = true;
+          if (traveller.fieldConfidence?.documentNumber === 'low') lowFlags.documentNumber = true;
+
+          targetPax.lowConfidenceFields = lowFlags;
+          const updatedPassengers = [...prev.passengersData];
+          updatedPassengers[paxIndex] = targetPax;
+
+          return {
+            passengersData: updatedPassengers,
+          };
+        });
+      },
+
+      applyScannedDocument: (paxIndex: number, docData: Partial<PassengerData>) => {
+        set((prev) => {
+          const existingPax = prev.passengersData[paxIndex];
+          if (!existingPax) return prev;
+          const targetPax: PassengerData = {
+            ...existingPax,
+            lowConfidenceFields: { ...existingPax.lowConfidenceFields, expiryDate: true },
+          };
+
+          if (docData.givenNames) targetPax.givenNames = docData.givenNames;
+          if (docData.surname) targetPax.surname = docData.surname;
+          if (docData.dateOfBirth) targetPax.dateOfBirth = docData.dateOfBirth;
+          if (docData.nationality) targetPax.nationality = docData.nationality;
+          if (docData.documentType) targetPax.documentType = docData.documentType;
+          if (docData.documentNumber) targetPax.documentNumber = docData.documentNumber;
+          if (docData.expiryDate) targetPax.expiryDate = docData.expiryDate;
+
+          const updatedPassengers = [...prev.passengersData];
+          updatedPassengers[paxIndex] = targetPax;
+
+          return {
+            passengersData: updatedPassengers,
+            isScanScreenOpen: false,
+            isPassengerSheetOpen: true,
+          };
+        });
+      },
+
+      openReviewScreen: () => {
+        set({
+          isPassengerSheetOpen: false,
+          isReviewScreenOpen: true,
+          state: 'awaiting_review',
+        });
+      },
+
+      editPassengerFieldFromReview: (paxIndex: number, field: PassengerFieldKey) => {
+        set({
+          isReviewScreenOpen: false,
+          isPassengerSheetOpen: true,
+          activePassengerIndex: paxIndex,
+          focusedFieldKey: field,
+          state: 'editing',
+        });
+      },
+
+      confirmReviewAndReprice: () => {
+        set({
+          isReviewScreenOpen: false,
+          state: 'repricing',
+        });
+      },
+
       resetBooking: () =>
         set({
           ...initialBookingData,
+          passengersData: createInitialPassengers(),
         }),
     }),
     {
@@ -227,7 +433,11 @@ export const useBookingStore = create<BookingStore>()(
         selectedFlight: state.selectedFlight,
         messages: state.messages,
         pnr: state.pnr,
-        // Don't persist transient animations: isThinking, isSearching, isVoiceOpen
+        passengersData: state.passengersData,
+        activePassengerIndex: state.activePassengerIndex,
+        isPassengerSheetOpen: state.isPassengerSheetOpen,
+        isReviewScreenOpen: state.isReviewScreenOpen,
+        focusedFieldKey: state.focusedFieldKey,
       }),
     }
   )
