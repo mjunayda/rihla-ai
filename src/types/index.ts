@@ -49,6 +49,8 @@ export type AvatarGradient =
   | 'gradient-indigo-fuchsia'
   | 'gradient-cyan-azure';
 
+export type AuthorGradient = AvatarGradient;
+
 export const gradientTokenMap: Record<AvatarGradient, string> = {
   'grad-2': 'var(--grad-2)',
   'gradient-fuchsia-violet': 'var(--grad-fuchsia-violet)',

@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
-import { MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useThemeStore } from '@/store/useThemeStore';
+import { AppShell } from '@/components/layout/AppShell';
+import { SplashScreen, OnboardingScreen, AuthScreen } from '@/screens/auth';
 import { HomeScreen } from '@/screens/home';
 import { DiscoverScreen } from '@/screens/discover';
 import { RihlaScreen } from '@/screens/rihla';
@@ -22,18 +24,27 @@ export const App: React.FC = () => {
   }, [theme]);
 
   return (
-    <MemoryRouter initialEntries={['/dev']}>
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dev" replace />} />
-        <Route path="/home" element={<HomeScreen />} />
-        <Route path="/discover" element={<DiscoverScreen />} />
-        <Route path="/rihla" element={<RihlaScreen />} />
-        <Route path="/trips" element={<TripsScreen />} />
-        <Route path="/profile" element={<ProfileScreen />} />
+        {/* Auth Route Group — NO TabBar */}
+        <Route path="/" element={<SplashScreen />} />
+        <Route path="/onboarding" element={<OnboardingScreen />} />
+        <Route path="/auth" element={<AuthScreen />} />
         <Route path="/dev" element={<DevScreen />} />
-        <Route path="*" element={<Navigate to="/dev" replace />} />
+
+        {/* App Route Group — Wrapped in AppShell with bottom TabBar */}
+        <Route element={<AppShell />}>
+          <Route path="/home" element={<HomeScreen />} />
+          <Route path="/discover" element={<DiscoverScreen />} />
+          <Route path="/rihla" element={<RihlaScreen />} />
+          <Route path="/trips" element={<TripsScreen />} />
+          <Route path="/profile" element={<ProfileScreen />} />
+        </Route>
+
+        {/* Fallback to root splash */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </MemoryRouter>
+    </BrowserRouter>
   );
 };
 

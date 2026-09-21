@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useThemeStore } from '@/store/useThemeStore';
 import { copy } from '@/copy';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useSessionStore } from '@/store/useSessionStore';
 import {
   Sun,
   Moon,
@@ -73,7 +74,9 @@ import { gradientTokenMap } from '@/types';
 type MockTab = 'flights' | 'posts' | 'trips' | 'travellers' | 'notifications';
 
 export const DevScreen: React.FC = () => {
+  const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
+  const { onboarded, setOnboarded, resetSession } = useSessionStore();
   const [activeMockTab, setActiveMockTab] = useState<MockTab>('flights');
 
   // Interactive states for domain components preview
@@ -231,6 +234,94 @@ export const DevScreen: React.FC = () => {
           <code className="font-mono text-ia">&lt;html&gt;</code> and updates all semantic CSS tokens
           instantly.
         </p>
+      </section>
+
+      {/* Session Store & App Shell Navigation Controls */}
+      <section className="bg-sf border border-ln rounded-[18px] p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-ia" />
+            <span className="text-xs font-bold text-t2 uppercase tracking-wider">
+              {copy.screens.dev.sessionStatus}
+            </span>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+              onboarded ? 'bg-ok-bg text-ok' : 'bg-wn-bg text-wn'
+            }`}
+          >
+            {copy.screens.dev.onboardedStatus} {onboarded ? copy.screens.dev.yes : copy.screens.dev.no}
+          </span>
+        </div>
+
+        {/* Action Buttons: Skip Onboarding & Reset */}
+        <div className="flex flex-col gap-2 pt-1">
+          <Button
+            id="skip-onboarding-btn"
+            variant="primary"
+            size="md"
+            onClick={() => {
+              setOnboarded(true);
+              navigate('/home');
+            }}
+            className="w-full"
+          >
+            <ArrowRight className="w-4 h-4 me-2" />
+            {copy.screens.dev.skipOnboarding}
+          </Button>
+
+          <Button
+            id="reset-session-btn"
+            variant="neutral"
+            size="sm"
+            onClick={() => {
+              resetSession();
+              navigate('/');
+            }}
+            className="w-full"
+          >
+            {copy.screens.dev.resetSession}
+          </Button>
+        </div>
+
+        {/* Tab route links */}
+        <div className="border-t border-ln pt-2.5 flex flex-col gap-1.5">
+          <span className="text-[11px] font-bold text-t3 uppercase tracking-wider">
+            {copy.screens.dev.tabsNavTitle}
+          </span>
+          <div className="grid grid-cols-5 gap-1.5 text-center">
+            <Link
+              to="/home"
+              className="py-1.5 px-1 rounded-lg bg-sb text-[11px] font-bold text-tx hover:text-ia hover:bg-ln transition-colors"
+            >
+              {copy.nav.home}
+            </Link>
+            <Link
+              to="/discover"
+              className="py-1.5 px-1 rounded-lg bg-sb text-[11px] font-bold text-tx hover:text-ia hover:bg-ln transition-colors"
+            >
+              {copy.nav.discover}
+            </Link>
+            <Link
+              to="/rihla"
+              className="py-1.5 px-1 rounded-lg bg-sb text-[11px] font-bold text-tx hover:text-ia hover:bg-ln transition-colors"
+            >
+              {copy.nav.rihla}
+            </Link>
+            <Link
+              to="/trips"
+              className="py-1.5 px-1 rounded-lg bg-sb text-[11px] font-bold text-tx hover:text-ia hover:bg-ln transition-colors"
+            >
+              {copy.nav.trips}
+            </Link>
+            <Link
+              to="/profile"
+              className="py-1.5 px-1 rounded-lg bg-sb text-[11px] font-bold text-tx hover:text-ia hover:bg-ln transition-colors"
+            >
+              {copy.nav.profile}
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* UI PRIMITIVES BATCH 1 (SPEC §5) */}
@@ -1153,34 +1244,42 @@ export const DevScreen: React.FC = () => {
         >
           <div className="flex flex-col gap-3">
             {/* Local Mock Flight 1 (Airblue Non-Stop) */}
-            <FlightCard
-              flight={mockFlights[0]}
-              selected={selectedFlightId === mockFlights[0].id}
-              onSelect={() => {
-                setSelectedFlightId(mockFlights[0].id);
-                setToastState({
-                  isOpen: true,
-                  message: `Selected ${mockFlights[0].airline.name} (${mockFlights[0].outbound.flightNumber})`,
-                  variant: 'success',
-                });
-              }}
-              secondsLeft={mockFlights[0].quoteExpirySeconds}
-            />
+            {mockFlights[0] && (
+              <FlightCard
+                flight={mockFlights[0]}
+                selected={selectedFlightId === mockFlights[0].id}
+                onSelect={() => {
+                  if (mockFlights[0]) {
+                    setSelectedFlightId(mockFlights[0].id);
+                    setToastState({
+                      isOpen: true,
+                      message: `Selected ${mockFlights[0].airline.name} (${mockFlights[0].outbound.flightNumber})`,
+                      variant: 'success',
+                    });
+                  }
+                }}
+                secondsLeft={mockFlights[0].quoteExpirySeconds}
+              />
+            )}
 
             {/* Local Mock Flight 2 (Overnight Arrival + 1 stop) */}
-            <FlightCard
-              flight={mockFlights[1]}
-              selected={selectedFlightId === mockFlights[1].id}
-              onSelect={() => {
-                setSelectedFlightId(mockFlights[1].id);
-                setToastState({
-                  isOpen: true,
-                  message: `Selected ${mockFlights[1].airline.name} (${mockFlights[1].outbound.flightNumber})`,
-                  variant: 'success',
-                });
-              }}
-              secondsLeft={480}
-            />
+            {mockFlights[1] && (
+              <FlightCard
+                flight={mockFlights[1]}
+                selected={selectedFlightId === mockFlights[1].id}
+                onSelect={() => {
+                  if (mockFlights[1]) {
+                    setSelectedFlightId(mockFlights[1].id);
+                    setToastState({
+                      isOpen: true,
+                      message: `Selected ${mockFlights[1].airline.name} (${mockFlights[1].outbound.flightNumber})`,
+                      variant: 'success',
+                    });
+                  }
+                }}
+                secondsLeft={480}
+              />
+            )}
           </div>
         </Preview>
 
@@ -1270,16 +1369,18 @@ export const DevScreen: React.FC = () => {
           title={copy.domain.postCard.title}
           subtitle="Header · 4:5 image + bottom gradient + location · Actions · Bookable strip CTA"
         >
-          <PostCard
-            post={mockPosts[0]}
-            onBookTripClick={() => {
-              setToastState({
-                isOpen: true,
-                message: `Navigating to booking for ${mockPosts[0].bookableStrip?.destination}`,
-                variant: 'ai',
-              });
-            }}
-          />
+          {mockPosts[0] && (
+            <PostCard
+              post={mockPosts[0]}
+              onBookTripClick={() => {
+                setToastState({
+                  isOpen: true,
+                  message: `Navigating to booking for ${mockPosts[0]?.bookableStrip?.destination ?? 'Hunza'}`,
+                  variant: 'ai',
+                });
+              }}
+            />
+          )}
         </Preview>
 
         {/* 8. MASONRYTILE */}

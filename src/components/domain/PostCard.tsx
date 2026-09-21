@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Heart, MessageSquare, Send, Bookmark, MapPin, MoreHorizontal } from 'lucide-react';
-import { Post, AuthorGradient } from '@/types';
+import { Post, AvatarGradient } from '@/types';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { copy } from '@/copy';

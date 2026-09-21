@@ -46,7 +46,6 @@ export const FlightCard: React.FC<FlightCardProps> = ({
   duration = flight?.outbound.duration ?? '4h 15m',
   stops = flight?.outbound.stops ?? 0,
   totalPricePKR = flight?.totalPricePKR ?? 58400,
-  pricePerPersonPKR = flight?.pricePerPersonPKR,
   priceUnitLabel = copy.domain.flightCard.perPerson,
   secondsLeft = flight?.quoteExpirySeconds ?? 840,
   selected = false,
