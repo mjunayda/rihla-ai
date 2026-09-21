@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { Capacitor } from '@capacitor/core';
 import { useThemeStore } from '@/store/useThemeStore';
 import { AppShell } from '@/components/layout/AppShell';
 import {
@@ -45,6 +47,19 @@ export const App: React.FC = () => {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
+    }
+
+    const themeMeta = document.getElementById('theme-color-meta');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0B0A16' : '#F8F7FC');
+    }
+
+    // Capacitor Native Status Bar sync
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+      StatusBar.setStyle({
+        style: theme === 'dark' ? Style.Dark : Style.Light,
+      }).catch(() => {});
     }
   }, [theme]);
 

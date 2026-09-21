@@ -32,7 +32,7 @@ export const AppBar: React.FC<AppBarProps> = ({
 }) => {
   return (
     <header
-      className={`relative flex items-center justify-between w-full min-h-[52px] px-4 py-2 bg-sf border-b border-ln ${className}`}
+      className={`relative flex items-center justify-between w-full min-h-[52px] px-4 py-2 pt-[calc(env(safe-area-inset-top,0px)+8px)] bg-sf border-b border-ln ${className}`}
     >
       {/* Leading slot: custom leading component, or back button, or spacer */}
       <div className="flex items-center min-w-[40px] flex-shrink-0">
