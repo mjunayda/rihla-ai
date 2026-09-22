@@ -4,12 +4,10 @@ const config: CapacitorConfig = {
   appId: 'com.rihla.ai',
   appName: 'Rihla AI',
   webDir: 'dist',
-  plugins: {
-    StatusBar: {
-      overlaysWebView: true,
-      style: 'DARK'
-    }
-  }
+  server: {
+    url: 'https://rihla-ai-ten.vercel.app',   // ← your actual Vercel URL
+    androidScheme: 'https',
+  },
 };
 
 export default config;
