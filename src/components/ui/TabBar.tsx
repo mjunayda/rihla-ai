@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Compass, Sparkles, MapPin, User } from 'lucide-react';
+import { Home, Compass, MapPin, User } from 'lucide-react';
 
 export type TabId = 'home' | 'discover' | 'rihla' | 'trips' | 'profile';
 
@@ -22,7 +22,14 @@ const defaultTabs: TabItem[] = [
   {
     id: 'rihla',
     label: 'Rihla',
-    icon: <Sparkles className="w-6 h-6 text-white" />,
+    icon: (
+      <img
+        src="/rihla-transparent.svg"
+        alt="Rihla"
+        className="w-7 h-auto max-h-7 object-contain drop-shadow"
+        draggable={false}
+      />
+    ),
     isCenter: true,
   },
   { id: 'trips', label: 'Trips', icon: <MapPin className="w-5 h-5" /> },

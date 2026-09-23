@@ -182,9 +182,14 @@ export const RihlaScreen: React.FC = () => {
         {/* Empty State / Welcome Starter */}
         {messages.length === 0 && (
           <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-            {/* AI Sparkle Icon Badge */}
-            <div className="w-14 h-14 rounded-[20px] bg-grad flex items-center justify-center text-white shadow-brand mb-4">
-              <Sparkles className="w-7 h-7" />
+            {/* Official Rihla LogoMark Hero Badge */}
+            <div className="w-16 h-16 rounded-[22px] bg-sf border border-ln/60 flex items-center justify-center p-2.5 shadow-brand mb-4">
+              <img
+                src="/rihla-transparent.svg"
+                alt="Rihla AI"
+                className="w-11 h-auto object-contain drop-shadow-xs"
+                draggable={false}
+              />
             </div>
 
             <h2 className="text-[20px] font-extrabold text-tx tracking-tight mb-2">

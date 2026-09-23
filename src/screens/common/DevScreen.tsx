@@ -1552,7 +1552,7 @@ export const DevScreen: React.FC = () => {
         {/* 1. LOGOMARK */}
         <Preview
           title={copy.domain.logoMark.title}
-          subtitle="Tajawal 700 Arabic 'رحلة' + Brand Gradient Text + Spaced Wordmark"
+          subtitle="Official Arabic 'رحلة' Transparent SVG Mark + Brand Gradient Fill + Spaced Wordmark"
         >
           <div className="flex flex-col items-center justify-center gap-4 py-2">
             <LogoMark size="display" showWordmark={true} />

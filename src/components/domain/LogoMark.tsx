@@ -19,12 +19,12 @@ export const LogoMark: React.FC<LogoMarkProps> = ({
   className = '',
   id,
 }) => {
-  // Font sizes for Arabic "رحلة" in Tajawal 700
-  const arabicSizes: Record<LogoMarkSize, string> = {
-    sm: 'text-[22px]',
-    md: 'text-[32px]',
-    lg: 'text-[44px]',
-    display: 'text-[64px]',
+  // Proportional height & width for Rihla SVG mark (viewBox: 384 x 225.01 ~ 1.7:1 ratio)
+  const markDimensions: Record<LogoMarkSize, { width: number; height: number; imgClass: string }> = {
+    sm: { width: 34, height: 20, imgClass: 'h-5 w-auto' },
+    md: { width: 48, height: 28, imgClass: 'h-7 w-auto' },
+    lg: { width: 68, height: 40, imgClass: 'h-10 w-auto' },
+    display: { width: 110, height: 64, imgClass: 'h-16 w-auto' },
   };
 
   // Wordmark sizes for "RIHLA AI"
@@ -32,29 +32,29 @@ export const LogoMark: React.FC<LogoMarkProps> = ({
     sm: 'text-[8.5px] tracking-[0.22em]',
     md: 'text-[11px] tracking-[0.26em]',
     lg: 'text-[13px] tracking-[0.3em]',
-    display: 'text-[16px] tracking-[0.35em]',
+    display: 'text-[15px] tracking-[0.35em]',
   };
 
   const isSide = wordmarkPosition === 'side';
+  const currentDim = markDimensions[size];
 
   return (
     <div
       id={id}
       className={`inline-flex ${
-        isSide ? 'flex-row items-center gap-3' : 'flex-col items-center gap-0.5'
+        isSide ? 'flex-row items-center gap-2.5' : 'flex-col items-center gap-1.5'
       } select-none ${className}`}
       aria-label="Rihla AI"
     >
-      {/* Arabic Mark: رحلة in Tajawal 700 with Brand Gradient Fill */}
-      <span
-        className={`font-tajawal font-bold leading-none bg-grad bg-clip-text text-transparent drop-shadow-xs ${arabicSizes[size]}`}
-        style={{
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-        }}
-      >
-        {copy.domain.logoMark.arabicMark}
-      </span>
+      {/* Official Transparent Rihla Arabic Mark SVG */}
+      <img
+        src="/rihla-transparent.svg"
+        alt="رحلة"
+        width={currentDim.width}
+        height={currentDim.height}
+        className={`${currentDim.imgClass} object-contain select-none drop-shadow-xs`}
+        draggable={false}
+      />
 
       {/* Optional Spaced Wordmark: RIHLA AI */}
       {showWordmark && (
